@@ -1,2 +1,12 @@
 /target
 /result
+
+# REA study material — never enters repo history
+/rea-studies/
+/app/
+/stickr/
+/stickr-v0.1.zip
+/handover-rea-install.md
+/squashfs-root/
+Cargo.lock.orig
+*.log
