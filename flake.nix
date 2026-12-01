@@ -18,7 +18,7 @@
       });
 
       overlays.default = final: prev: {
-        waynote = final.callPackage ./package.nix { };
+        ezstickynotes = final.callPackage ./package.nix { };
       };
 
       devShells = forAllSystems (system:

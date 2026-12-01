@@ -1,6 +1,6 @@
-//! App-managed runtime preferences in `$XDG_STATE_HOME/waynote/runtime.toml`.
+//! App-managed runtime preferences in `$XDG_STATE_HOME/ezstickynotes/runtime.toml`.
 //!
-//! Distinct from `config.toml` (the user's hand-editable file, which Waynote never
+//! Distinct from `config.toml` (the user's hand-editable file, which EZstickynotes never
 //! rewrites): this holds UI toggles the app/tray flip at runtime — currently just
 //! "confirm before delete". A missing value falls back to the `config.toml` default,
 //! so the user can still set the initial preference there.

@@ -123,7 +123,7 @@ mod tests {
     #[test]
     fn snippet_resolves_via_notes_dir_to_stored_file() {
         use std::path::PathBuf;
-        let notes_dir = PathBuf::from("/home/user/.local/share/waynote/notes");
+        let notes_dir = PathBuf::from("/home/user/.local/share/ezstickynotes/notes");
         let id = "ABC123";
         let ts = "20260624-120000-001";
         let snippet = attachment_rel_path(id, ts);

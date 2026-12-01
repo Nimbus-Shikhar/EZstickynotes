@@ -35,7 +35,7 @@ fn apply_global_css() {
 /// and start the file watcher. Called by `main` via `connect_activate`.
 ///
 /// Single-instance guard: GApplication with `HANDLES_COMMAND_LINE` registers a
-/// unique D-Bus name (`dev.mryll.waynote`). A second `waynote <verb>` launch
+/// unique D-Bus name (`io.github.nimbus-shikhar.ezstickynotes`). A second `ezstickynotes <verb>` launch
 /// forwards its command line to the primary instance's `command-line` handler
 /// instead of starting a new process. `build_ui_once` guards with a `Cell<bool>`
 /// so the UI is built exactly once no matter how many verbs arrive.
@@ -44,10 +44,10 @@ fn apply_global_css() {
 ///
 /// ```text
 /// # ~/.config/hypr/hyprland.conf
-/// bind = SUPER, N, exec, waynote new
-/// bind = SUPER SHIFT, H, exec, waynote hide-all
-/// bind = SUPER SHIFT, S, exec, waynote show-all
-/// bind = SUPER SHIFT, T, exec, waynote toggle
+/// bind = SUPER, N, exec, ezstickynotes new
+/// bind = SUPER SHIFT, H, exec, ezstickynotes hide-all
+/// bind = SUPER SHIFT, S, exec, ezstickynotes show-all
+/// bind = SUPER SHIFT, T, exec, ezstickynotes toggle
 /// ```
 fn build_ui_once(app: &Application, built: &std::rc::Rc<std::cell::Cell<bool>>) {
     if built.get() {
@@ -103,11 +103,11 @@ enum Cli {
     App(AppCommand),
     /// `--render-demo`: open the render demo window (kept from earlier milestones).
     RenderDemo,
-    /// `waynote doctor`: run diagnostics.
+    /// `ezstickynotes doctor`: run diagnostics.
     Doctor,
-    /// `waynote install-user-assets`: install icon/.desktop/systemd unit into XDG dirs.
+    /// `ezstickynotes install-user-assets`: install icon/.desktop/systemd unit into XDG dirs.
     InstallUserAssets,
-    /// `waynote autostart on|off|status`.
+    /// `ezstickynotes autostart on|off|status`.
     Autostart(AutostartArg),
     /// Unknown / `--help` / `-h` / malformed autostart arg.
     Help,
@@ -118,7 +118,7 @@ enum Cli {
 #[derive(Debug, PartialEq, Clone)]
 enum AppCommand {
     Run,
-    /// `waynote new [-c <text>] [<monitor>]`: the optional connector (e.g. "DP-2")
+    /// `ezstickynotes new [-c <text>] [<monitor>]`: the optional connector (e.g. "DP-2")
     /// places the note on a specific monitor; `None` falls back to
     /// pointer/last/primary. `content` is the note's initial text; `-` reads it
     /// from stdin, which `main` does before the app starts.
@@ -133,9 +133,9 @@ impl AppCommand {
     /// handler sees the verb (`run_with_args(&[])` would hide it).
     fn argv(&self) -> Vec<String> {
         match self {
-            AppCommand::Run => vec!["waynote".into()],
+            AppCommand::Run => vec!["ezstickynotes".into()],
             AppCommand::New { monitor, content } => {
-                let mut argv = vec!["waynote".into(), "new".into()];
+                let mut argv = vec!["ezstickynotes".into(), "new".into()];
                 // One token: GApplication drops a lone `--` from argv, so a note whose
                 // text is `--` would lose it as a separate argument.
                 if let Some(text) = content {
@@ -144,9 +144,9 @@ impl AppCommand {
                 argv.extend(monitor.clone());
                 argv
             }
-            AppCommand::ShowAll => vec!["waynote".into(), "show-all".into()],
-            AppCommand::HideAll => vec!["waynote".into(), "hide-all".into()],
-            AppCommand::Toggle => vec!["waynote".into(), "toggle".into()],
+            AppCommand::ShowAll => vec!["ezstickynotes".into(), "show-all".into()],
+            AppCommand::HideAll => vec!["ezstickynotes".into(), "hide-all".into()],
+            AppCommand::Toggle => vec!["ezstickynotes".into(), "toggle".into()],
         }
     }
 }
@@ -216,12 +216,12 @@ fn main() -> glib::ExitCode {
         Cli::App(AppCommand::New { monitor, content: Some(text) }) if text == "-" => {
             let mut text = String::new();
             if let Err(e) = std::io::Read::read_to_string(&mut std::io::stdin(), &mut text) {
-                eprintln!("waynote: could not read the note from stdin: {e}");
+                eprintln!("ezstickynotes: could not read the note from stdin: {e}");
                 return glib::ExitCode::FAILURE;
             }
             // argv cannot carry a NUL: GApplication would cut the text there.
             if text.contains('\0') {
-                eprintln!("waynote: the note text from stdin contains a NUL byte");
+                eprintln!("ezstickynotes: the note text from stdin contains a NUL byte");
                 return glib::ExitCode::FAILURE;
             }
             run_app(AppCommand::New { monitor, content: Some(text) })
@@ -244,12 +244,12 @@ fn run_app(cmd: AppCommand) -> glib::ExitCode {
     use std::cell::Cell;
     use std::rc::Rc;
     let app = Application::builder()
-        .application_id("dev.mryll.waynote")
+        .application_id("io.github.nimbus-shikhar.ezstickynotes")
         .flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE)
         .build();
     // Built exactly once, whether the UI comes up via `activate` (no verb) or via
     // the `command-line` handler (a verb arrives, locally or forwarded from a
-    // second `waynote <verb>` process).
+    // second `ezstickynotes <verb>` process).
     let built = Rc::new(Cell::new(false));
     let built_a = built.clone();
     app.connect_activate(move |app| build_ui_once(app, &built_a));
@@ -303,12 +303,12 @@ fn run_install_user_assets() -> glib::ExitCode {
     let paths = platform::paths::system();
     let exec_path = std::env::current_exe()
         .map(|p| p.to_string_lossy().into_owned())
-        .unwrap_or_else(|_| "waynote".to_string());
+        .unwrap_or_else(|_| "ezstickynotes".to_string());
     if exec_path.starts_with("/nix/store/") {
         eprintln!(
             "warning: `{exec_path}` is a Nix store path; the generated unit would \
              bypass the GTK wrapper and break after garbage collection.\n\
-             On Nix/NixOS, use the desktop file and user unit shipped by the waynote \
+             On Nix/NixOS, use the desktop file and user unit shipped by the ezstickynotes \
              package instead of running install-user-assets."
         );
     }
@@ -317,7 +317,7 @@ fn run_install_user_assets() -> glib::ExitCode {
         config_home: paths.config_home(),
         exec_path,
     };
-    const ICON: &str = include_str!("../assets/waynote.svg");
+    const ICON: &str = include_str!("../assets/ezstickynotes.svg");
     match platform::user_assets::install_all(&roots, ICON) {
         Ok(written) => {
             for p in &written {
@@ -330,7 +330,7 @@ fn run_install_user_assets() -> glib::ExitCode {
             glib::ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("[waynote] install-user-assets failed: {e}");
+            eprintln!("[ezstickynotes] install-user-assets failed: {e}");
             glib::ExitCode::FAILURE
         }
     }
@@ -361,7 +361,7 @@ fn run_autostart_on(env: platform::autostart::AutostartEnv) -> glib::ExitCode {
                 glib::ExitCode::SUCCESS
             }
             _ => {
-                eprintln!("[waynote] systemctl --user enable failed");
+                eprintln!("[ezstickynotes] systemctl --user enable failed");
                 print!("{}", autostart::fallback_recipe());
                 glib::ExitCode::FAILURE
             }
@@ -379,7 +379,7 @@ fn run_autostart_off() -> glib::ExitCode {
             glib::ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("[waynote] disable failed: {e}");
+            eprintln!("[ezstickynotes] disable failed: {e}");
             glib::ExitCode::FAILURE
         }
     }
@@ -392,7 +392,7 @@ fn run_autostart_status() -> glib::ExitCode {
             glib::ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("[waynote] status failed: {e}");
+            eprintln!("[ezstickynotes] status failed: {e}");
             glib::ExitCode::FAILURE
         }
     }
@@ -400,20 +400,20 @@ fn run_autostart_status() -> glib::ExitCode {
 
 fn print_help() {
     println!(
-        "waynote — Wayland markdown sticky notes\n\n\
+        "ezstickynotes — Wayland markdown sticky notes\n\n\
          USAGE:\n  \
-           waynote                        run the app\n  \
-           waynote new [<monitor>]        create a new note (optionally on a monitor, e.g. DP-2)\n  \
-           waynote new -c <text>          create a note with that text (`-c -` reads stdin)\n  \
-           waynote show-all               show all notes\n  \
-           waynote hide-all               hide all notes (pinned stay)\n  \
-           waynote toggle                 hide all, or show all if any are hidden\n  \
-           waynote doctor                 run diagnostics\n  \
-           waynote install-user-assets    install icon/.desktop/systemd unit into XDG dirs\n  \
-           waynote autostart on|off|status   toggle the systemd user autostart\n  \
-           waynote --render-demo          open the render demo window\n\n\
+           ezstickynotes                        run the app\n  \
+           ezstickynotes new [<monitor>]        create a new note (optionally on a monitor, e.g. DP-2)\n  \
+           ezstickynotes new -c <text>          create a note with that text (`-c -` reads stdin)\n  \
+           ezstickynotes show-all               show all notes\n  \
+           ezstickynotes hide-all               hide all notes (pinned stay)\n  \
+           ezstickynotes toggle                 hide all, or show all if any are hidden\n  \
+           ezstickynotes doctor                 run diagnostics\n  \
+           ezstickynotes install-user-assets    install icon/.desktop/systemd unit into XDG dirs\n  \
+           ezstickynotes autostart on|off|status   toggle the systemd user autostart\n  \
+           ezstickynotes --render-demo          open the render demo window\n\n\
          The verbs forward to the running instance — bind them in your compositor\n  \
-         (e.g. Hyprland: bind = SUPER, N, exec, waynote new)."
+         (e.g. Hyprland: bind = SUPER, N, exec, ezstickynotes new)."
     );
 }
 
@@ -421,7 +421,7 @@ fn print_help() {
 
 fn run_render_demo() -> glib::ExitCode {
     let app = Application::builder()
-        .application_id("dev.mryll.waynote.demo")
+        .application_id("io.github.nimbus-shikhar.ezstickynotes.demo")
         .flags(gio::ApplicationFlags::empty())
         .build();
     app.connect_activate(build_render_demo);
@@ -453,7 +453,7 @@ A second paragraph separated by a blank line.
 
 ```rust
 fn hello() {
-    println!("Hello, Waynote!");
+    println!("Hello, EZstickynotes!");
 }
 ```
 
@@ -509,7 +509,7 @@ fn build_render_demo(app: &Application) {
     // user's wallpaper via layer-shell, not on this window).
     let demo_css = gtk::CssProvider::new();
     #[allow(deprecated)]
-    demo_css.load_from_data(".waynote-demo-bg { background: #5f6f63; }");
+    demo_css.load_from_data(".ezstickynotes-demo-bg { background: #5f6f63; }");
     #[allow(deprecated)]
     gtk::style_context_add_provider_for_display(
         &gtk::gdk::Display::default().expect("display"),
@@ -518,7 +518,7 @@ fn build_render_demo(app: &Application) {
     );
 
     let hbox = gtk::Box::new(gtk::Orientation::Horizontal, 16);
-    hbox.add_css_class("waynote-demo-bg");
+    hbox.add_css_class("ezstickynotes-demo-bg");
     hbox.set_margin_start(16);
     hbox.set_margin_end(16);
     hbox.set_margin_top(16);
@@ -539,7 +539,7 @@ fn build_render_demo(app: &Application) {
 
     let win = gtk::ApplicationWindow::builder()
         .application(app)
-        .title("Waynote — Render Demo")
+        .title("EZstickynotes — Render Demo")
         .default_width(1100)
         .default_height(700)
         .child(&scrolled)
@@ -623,10 +623,10 @@ mod tests {
 
     #[test]
     fn app_command_argv_includes_the_verb() {
-        assert_eq!(AppCommand::Run.argv(), vec!["waynote"]);
-        assert_eq!(new(None, None).argv(), vec!["waynote", "new"]);
-        assert_eq!(new(Some("DP-2"), None).argv(), vec!["waynote", "new", "DP-2"]);
-        assert_eq!(AppCommand::Toggle.argv(), vec!["waynote", "toggle"]);
+        assert_eq!(AppCommand::Run.argv(), vec!["ezstickynotes"]);
+        assert_eq!(new(None, None).argv(), vec!["ezstickynotes", "new"]);
+        assert_eq!(new(Some("DP-2"), None).argv(), vec!["ezstickynotes", "new", "DP-2"]);
+        assert_eq!(AppCommand::Toggle.argv(), vec!["ezstickynotes", "toggle"]);
     }
 
     #[test]

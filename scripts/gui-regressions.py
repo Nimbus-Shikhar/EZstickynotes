@@ -16,8 +16,8 @@ def check_regions(trace):
     applied = None
     checked = 0
     for line in trace.splitlines():
-        if "WAYNOTE_MAP_BEGIN " in line:
-            expected = ast.literal_eval(line.split("WAYNOTE_MAP_BEGIN ", 1)[1])
+        if "EZSTICKYNOTES_MAP_BEGIN " in line:
+            expected = ast.literal_eval(line.split("EZSTICKYNOTES_MAP_BEGIN ", 1)[1])
             applied = None
         created = re.search(r"create_region\(new id wl_region[@#](\d+)\)", line)
         if created:
@@ -28,7 +28,7 @@ def check_regions(trace):
         selected = re.search(r"wl_surface[@#]\d+\.set_input_region\(wl_region[@#](\d+)\)", line)
         if selected and expected is not None:
             applied = regions[selected[1]].copy()
-        if "WAYNOTE_MAP_END" in line:
+        if "EZSTICKYNOTES_MAP_END" in line:
             wanted = [expected] if expected else []
             if applied != wanted:
                 raise AssertionError(f"map {checked + 1}: expected {wanted}, sent {applied}")

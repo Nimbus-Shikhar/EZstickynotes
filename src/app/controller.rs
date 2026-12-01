@@ -48,7 +48,7 @@ pub struct Controller {
     pub monitors: Vec<MonitorInfo>,
     pub active_editor: Option<NoteId>,
     pub last_monitor: Option<String>,
-    /// The note currently being dragged/resized (for the `.waynote-active` accent).
+    /// The note currently being dragged/resized (for the `.ezstickynotes-active` accent).
     /// Separate from `active_editor` so they can overlap (edit + drag) without one
     /// clearing the other's active state.
     pub dragging_note: Option<NoteId>,
@@ -224,7 +224,7 @@ impl Controller {
             ApplyIntent::Reload(id) | ApplyIntent::Drop(id)
                 if this.borrow().edit_in_flight(&id) =>
             {
-                eprintln!("[waynote] {id} changed on disk while editing; held until the edit is saved");
+                eprintln!("[ezstickynotes] {id} changed on disk while editing; held until the edit is saved");
             }
             ApplyIntent::Reload(id) => Self::apply_reload(this, &id),
             ApplyIntent::Drop(id) => Self::apply_drop(this, &id),
@@ -446,11 +446,11 @@ impl Controller {
     /// a lost layout write costs a position, never a note.
     fn flush_layout(&self, context: &str) {
         if let Err(e) = layout::save(&self.paths, &self.layout) {
-            eprintln!("[waynote] {context} failed: {e}");
+            eprintln!("[ezstickynotes] {context} failed: {e}");
         }
     }
 
-    /// Apply the `.waynote-active` foreground accent to note `id` based on whether it
+    /// Apply the `.ezstickynotes-active` foreground accent to note `id` based on whether it
     /// is the active editor and/or the note being dragged (the two can overlap, so
     /// neither clears the other's state).
     fn refresh_active(&self, id: &NoteId) {
@@ -624,7 +624,7 @@ impl Controller {
             }
             PersistOutcome::Conflict(path) => {
                 eprintln!(
-                    "[waynote] save conflict for {id}: wrote conflict copy {}",
+                    "[ezstickynotes] save conflict for {id}: wrote conflict copy {}",
                     path.display()
                 );
                 self.set_conflict(id, true)
@@ -872,7 +872,7 @@ fn wire_delete_button(
     use gtk::prelude::*;
     let popover = gtk::Popover::new();
     let body = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    body.add_css_class("waynote-confirm");
+    body.add_css_class("ezstickynotes-confirm");
 
     let prompt = gtk::Label::new(Some("Delete this note?"));
     prompt.set_halign(gtk::Align::Start);
@@ -920,7 +920,7 @@ fn wire_delete_button(
         glib::idle_add_local_once(move || {
             if let Some(ctrl) = weak.upgrade() {
                 if let Err(e) = Controller::delete_to_trash(&ctrl, &id) {
-                    eprintln!("[waynote] delete: trash failed for {id}: {e}");
+                    eprintln!("[ezstickynotes] delete: trash failed for {id}: {e}");
                 }
             }
         });
@@ -947,7 +947,7 @@ fn wire_delete_button(
                     Controller::set_confirm_delete(&ctrl, false);
                 }
                 if let Err(e) = Controller::delete_to_trash(&ctrl, &id) {
-                    eprintln!("[waynote] delete: trash failed for {id}: {e}");
+                    eprintln!("[ezstickynotes] delete: trash failed for {id}: {e}");
                 }
             }
         });
@@ -1094,7 +1094,7 @@ fn make_entry(
 }
 
 /// Usable text width for a note of width `w`: the geometry width minus the card's
-/// 32px horizontal padding (CSS `.waynote-card { padding: 14px 16px }`). Images are
+/// 32px horizontal padding (CSS `.ezstickynotes-card { padding: 14px 16px }`). Images are
 /// fit to this width, so it MUST be recomputed wherever `geometry.w` changes
 /// (`build_chrome`, `commit_resize`, `arrange`) — a stale value renders images
 /// wider than the note, forcing the card past its geometry and breaking the input
@@ -1389,7 +1389,7 @@ impl render::DragResizeHandler for Controller {
 
     fn begin_pointer_drag(&mut self, id: &NoteId) {
         use gtk4_layer_shell::{Layer as ShellLayer, LayerShell};
-        // Mark as the dragged note (for the `.waynote-active` accent). State only — the
+        // Mark as the dragged note (for the `.ezstickynotes-active` accent). State only — the
         // visual class is applied in `move_live`/`resize_live` (the first SAFE repaint),
         // never here: any commit right after begin cancels the just-started GestureDrag.
         // If a prior gesture missed its end, clear that note's now-stale active accent
@@ -1631,7 +1631,7 @@ impl Controller {
         {
             let mut c = this.borrow_mut();
             let Some(target) = c.monitors.get(target_idx).cloned() else {
-                eprintln!("[waynote] move_to_monitor: invalid monitor index {target_idx}");
+                eprintln!("[ezstickynotes] move_to_monitor: invalid monitor index {target_idx}");
                 return;
             };
             // Measure the on-screen height BEFORE taking the mutable borrow: a
@@ -1669,7 +1669,7 @@ impl Controller {
         };
         match idx {
             Some(i) => Self::move_to_monitor(this, id, i),
-            None => eprintln!("[waynote] move-to-monitor: unknown target {target:?}"),
+            None => eprintln!("[ezstickynotes] move-to-monitor: unknown target {target:?}"),
         }
     }
 
@@ -1686,7 +1686,7 @@ impl Controller {
         {
             let mut c = this.borrow_mut();
             let Some(target) = c.monitors.get(target_idx).cloned() else {
-                eprintln!("[waynote] move_all_to_monitor: invalid monitor index {target_idx}");
+                eprintln!("[ezstickynotes] move_all_to_monitor: invalid monitor index {target_idx}");
                 return;
             };
             // Phase 1: retarget each entry's geometry; collect the ids for layout.
@@ -1757,7 +1757,7 @@ impl Controller {
     }
 
     /// Toggle global visibility: if any note is currently hidden, show all;
-    /// otherwise hide all (the `waynote toggle` verb / tray toggle).
+    /// otherwise hide all (the `ezstickynotes toggle` verb / tray toggle).
     pub fn toggle_all_visibility(this: &Rc<RefCell<Self>>) {
         let any_hidden = this.borrow().entries.values().any(|e| e.hidden);
         if toggle_shows_all(any_hidden) {
@@ -1824,7 +1824,7 @@ impl Controller {
     /// colors are the palette: yellow, green, blue, pink, purple, gray, orange.
     pub fn set_color(this: &Rc<RefCell<Self>>, id: &NoteId, color: &str) {
         if !crate::core::theme::is_note_color(color) {
-            eprintln!("[waynote] set_color: unknown color {color:?} — keeping current");
+            eprintln!("[ezstickynotes] set_color: unknown color {color:?} — keeping current");
             return;
         }
         // Serialise requests per note through `pending_color`: a deferred apply
@@ -1908,7 +1908,7 @@ impl Controller {
         let c = this.borrow();
         c.confirm_delete.store(value, std::sync::atomic::Ordering::Relaxed);
         if let Err(e) = crate::platform::runtime_prefs::save_confirm_delete(&c.paths, value) {
-            eprintln!("[waynote] save confirm_delete failed: {e}");
+            eprintln!("[ezstickynotes] save confirm_delete failed: {e}");
         }
         // Re-render the tray so its "Ask before deleting" checkbox reflects the new
         // state immediately (e.g. when toggled via the delete popover's "Don't ask
@@ -1919,7 +1919,7 @@ impl Controller {
     }
 
     /// Spec §4.6: an app trash dir, never silent permanent loss. We move into
-    /// `<data>/waynote/trash/` ourselves (reliable across all wlr compositors —
+    /// `<data>/ezstickynotes/trash/` ourselves (reliable across all wlr compositors —
     /// the `trash` crate's D-Bus portal backend silently no-ops on some Wayland
     /// sessions). The move happens FIRST; the in-memory model is only updated on
     /// a successful move, so a failed move never loses the note from the model.
@@ -1945,7 +1945,7 @@ impl Controller {
             c.entries.remove(id);
             c.layout.remove(id);
             if let Err(e) = layout::save(&c.paths.clone(), &c.layout) {
-                eprintln!("[waynote] layout save after delete failed: {e}");
+                eprintln!("[ezstickynotes] layout save after delete failed: {e}");
             }
         }
         Self::remove_known_row(this, id);
@@ -2185,7 +2185,7 @@ impl Controller {
                 c.stage_layout(&id);
             }
             if let Err(e) = layout::save(&paths, &c.layout) {
-                eprintln!("[waynote] arrange: layout save failed: {e}");
+                eprintln!("[ezstickynotes] arrange: layout save failed: {e}");
             }
             // Collect each arranged note's view + new content width to refresh image
             // fit after the Controller borrow is released (arrange changes geometry.w
@@ -2317,7 +2317,7 @@ impl Controller {
     ///
     /// `explicit_output`: if `Some`, override monitor resolution to the named connector.
     /// `body`: if `Some`, the note starts with that text and is shown, not opened for
-    /// editing: it comes from a script (`waynote new -c`), which must not take the
+    /// editing: it comes from a script (`ezstickynotes new -c`), which must not take the
     /// keyboard.
     pub fn create_note(this: &Rc<RefCell<Self>>, explicit_output: Option<&str>, body: Option<&str>) {
         use crate::app::monitor_resolve::active_monitor;
@@ -2352,7 +2352,7 @@ impl Controller {
         let disk_hash = match store::save_to(&path, &note) {
             Ok(h) => h,
             Err(e) => {
-                eprintln!("[waynote] create_note: save failed: {e}");
+                eprintln!("[ezstickynotes] create_note: save failed: {e}");
                 return;
             }
         };
@@ -2461,7 +2461,7 @@ impl Controller {
         };
 
         let Some(display) = gtk::gdk::Display::default() else {
-            eprintln!("[waynote] paste_image: no default display");
+            eprintln!("[ezstickynotes] paste_image: no default display");
             return;
         };
         let clipboard = display.clipboard();
@@ -2472,7 +2472,7 @@ impl Controller {
             None::<&gtk::gio::Cancellable>,
             move |res| {
                 let Ok(Some(texture)) = res else {
-                    eprintln!("[waynote] paste_image: clipboard has no image");
+                    eprintln!("[ezstickynotes] paste_image: clipboard has no image");
                     return;
                 };
                 let raw = ci::texture_to_raw(&texture);
@@ -2481,8 +2481,8 @@ impl Controller {
                     Ok(Some(snippet)) => {
                         crate::platform::render::NoteView::insert_at_cursor(&note_view, &snippet);
                     }
-                    Ok(None) => eprintln!("[waynote] paste_image: image rejected (over caps)"),
-                    Err(e) => eprintln!("[waynote] paste_image: store failed: {e}"),
+                    Ok(None) => eprintln!("[ezstickynotes] paste_image: image rejected (over caps)"),
+                    Err(e) => eprintln!("[ezstickynotes] paste_image: store failed: {e}"),
                 }
                 let _ = &this; // keep Controller alive for the duration of the read
             },

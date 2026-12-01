@@ -47,58 +47,58 @@ pub fn install_card_css() {
 }
 
 const CARD_CSS: &str = "
-.waynote-card {
+.ezstickynotes-card {
     border-radius: 10px;
     padding: 14px 16px;
     box-shadow: 0 3px 12px rgba(0,0,0,0.35);
 }
-.waynote-card.yellow {
+.ezstickynotes-card.yellow {
     background: #F6EBA8;
     border: 1px solid #E3D58C;
 }
-.waynote-card.green {
+.ezstickynotes-card.green {
     background: #CDE8C5;
     border: 1px solid #B8D9AE;
 }
-.waynote-card.blue {
+.ezstickynotes-card.blue {
     background: #C7DDF1;
     border: 1px solid #AECBE6;
 }
-.waynote-card.pink {
+.ezstickynotes-card.pink {
     background: #F4D2DA;
     border: 1px solid #E6BAC5;
 }
-.waynote-card.purple {
+.ezstickynotes-card.purple {
     background: #E0D4F0;
     border: 1px solid #CBBCE6;
 }
-.waynote-card.gray {
+.ezstickynotes-card.gray {
     background: #DEDCD6;
     border: 1px solid #C9C7C0;
 }
-.waynote-card.orange {
+.ezstickynotes-card.orange {
     background: #F6D9B8;
     border: 1px solid #E8C49A;
 }
 /* Foreground feedback. Hover: a faint border darken so you can tell the pointer is
    over a note. Active (editing / dragging / resizing): a clear accent ring + deeper
    shadow so the foreground note is unmistakable. Only border-COLOUR and box-shadow
-   change (never border width) so the card never reflows. `.waynote-active` is listed
+   change (never border width) so the card never reflows. `.ezstickynotes-active` is listed
    after `:hover`, so it wins when a note is both. */
-.waynote-card:hover {
+.ezstickynotes-card:hover {
     border-color: rgba(0,0,0,0.30);
 }
-.waynote-card.waynote-active {
+.ezstickynotes-card.ezstickynotes-active {
     border-color: #3A86FF;
     box-shadow: 0 0 0 2px rgba(58,134,255,0.55), 0 6px 18px rgba(0,0,0,0.45);
 }
 /* Colour-picker popover: a row of round swatches, one per palette colour. The
-   swatch shows the colour itself (its own dedicated class — NOT .waynote-card,
+   swatch shows the colour itself (its own dedicated class — NOT .ezstickynotes-card,
    which carries padding/shadow/card semantics). */
-.waynote-color-palette {
+.ezstickynotes-color-palette {
     padding: 8px;
 }
-.waynote-swatch {
+.ezstickynotes-swatch {
     min-width: 20px;
     min-height: 20px;
     padding: 0;
@@ -107,19 +107,19 @@ const CARD_CSS: &str = "
     background-image: none;
     box-shadow: none;
 }
-.waynote-swatch.yellow { background: #F6EBA8; border: 1px solid #E3D58C; }
-.waynote-swatch.green  { background: #CDE8C5; border: 1px solid #B8D9AE; }
-.waynote-swatch.blue   { background: #C7DDF1; border: 1px solid #AECBE6; }
-.waynote-swatch.pink   { background: #F4D2DA; border: 1px solid #E6BAC5; }
-.waynote-swatch.purple { background: #E0D4F0; border: 1px solid #CBBCE6; }
-.waynote-swatch.gray   { background: #DEDCD6; border: 1px solid #C9C7C0; }
-.waynote-swatch.orange { background: #F6D9B8; border: 1px solid #E8C49A; }
+.ezstickynotes-swatch.yellow { background: #F6EBA8; border: 1px solid #E3D58C; }
+.ezstickynotes-swatch.green  { background: #CDE8C5; border: 1px solid #B8D9AE; }
+.ezstickynotes-swatch.blue   { background: #C7DDF1; border: 1px solid #AECBE6; }
+.ezstickynotes-swatch.pink   { background: #F4D2DA; border: 1px solid #E6BAC5; }
+.ezstickynotes-swatch.purple { background: #E0D4F0; border: 1px solid #CBBCE6; }
+.ezstickynotes-swatch.gray   { background: #DEDCD6; border: 1px solid #C9C7C0; }
+.ezstickynotes-swatch.orange { background: #F6D9B8; border: 1px solid #E8C49A; }
 /* Delete confirmation popover: a little breathing room around the prompt. */
-.waynote-confirm { padding: 4px; }
+.ezstickynotes-confirm { padding: 4px; }
 /* Markdown task checkboxes (GTK4 tree: checkbutton > check). Replace Adwaita's
    heavy dark indicator with a light outline box in the paper's ink — muted when
    empty, the paper accent when checked — so done/undone read clearly on pastel. */
-.waynote-card checkbutton {
+.ezstickynotes-card checkbutton {
     min-width: 16px;
     min-height: 16px;
     padding: 0 6px 0 0;
@@ -129,7 +129,7 @@ const CARD_CSS: &str = "
     border: none;
     box-shadow: none;
 }
-.waynote-card checkbutton > check {
+.ezstickynotes-card checkbutton > check {
     min-width: 13px;
     min-height: 13px;
     margin: 0;
@@ -139,38 +139,38 @@ const CARD_CSS: &str = "
     box-shadow: none;
     color: currentColor;
 }
-.waynote-card checkbutton:hover > check {
+.ezstickynotes-card checkbutton:hover > check {
     border-color: alpha(currentColor, 0.72);
     background-color: alpha(currentColor, 0.06);
 }
-.waynote-card checkbutton > check:checked {
+.ezstickynotes-card checkbutton > check:checked {
     border-color: currentColor;
     background-color: alpha(currentColor, 0.14);
 }
-.waynote-card.yellow checkbutton { color: #8A7F5E; }
-.waynote-card.green  checkbutton { color: #5E7355; }
-.waynote-card.blue   checkbutton { color: #5A6E80; }
-.waynote-card.pink   checkbutton { color: #836670; }
-.waynote-card.purple checkbutton { color: #6E6383; }
-.waynote-card.gray   checkbutton { color: #73726C; }
-.waynote-card.orange checkbutton { color: #8A7152; }
-.waynote-card.yellow checkbutton > check:checked { color: #B07A1E; }
-.waynote-card.green  checkbutton > check:checked { color: #3E7A3E; }
-.waynote-card.blue   checkbutton > check:checked { color: #2C6FA8; }
-.waynote-card.pink   checkbutton > check:checked { color: #B0506E; }
-.waynote-card.purple checkbutton > check:checked { color: #6B4FA0; }
-.waynote-card.gray   checkbutton > check:checked { color: #5E5C55; }
-.waynote-card.orange checkbutton > check:checked { color: #BD6415; }
+.ezstickynotes-card.yellow checkbutton { color: #8A7F5E; }
+.ezstickynotes-card.green  checkbutton { color: #5E7355; }
+.ezstickynotes-card.blue   checkbutton { color: #5A6E80; }
+.ezstickynotes-card.pink   checkbutton { color: #836670; }
+.ezstickynotes-card.purple checkbutton { color: #6E6383; }
+.ezstickynotes-card.gray   checkbutton { color: #73726C; }
+.ezstickynotes-card.orange checkbutton { color: #8A7152; }
+.ezstickynotes-card.yellow checkbutton > check:checked { color: #B07A1E; }
+.ezstickynotes-card.green  checkbutton > check:checked { color: #3E7A3E; }
+.ezstickynotes-card.blue   checkbutton > check:checked { color: #2C6FA8; }
+.ezstickynotes-card.pink   checkbutton > check:checked { color: #B0506E; }
+.ezstickynotes-card.purple checkbutton > check:checked { color: #6B4FA0; }
+.ezstickynotes-card.gray   checkbutton > check:checked { color: #5E5C55; }
+.ezstickynotes-card.orange checkbutton > check:checked { color: #BD6415; }
 /* Transparent so the paper bg shows AND so widget CSS never sets a text colour.
    All ink/accent/muted colour is applied programmatically via TextTags — Adwaita
    widget CSS would otherwise override TextTag foregrounds (PoC lesson). Do NOT
    give these a concrete colour here. */
-.waynote-card textview,
-.waynote-card text {
+.ezstickynotes-card textview,
+.ezstickynotes-card text {
     background: transparent;
     color: transparent;
 }
-.waynote-mode-pill {
+.ezstickynotes-mode-pill {
     font-size: 0.75em;
     border-radius: 8px;
     padding: 1px 6px;
@@ -179,12 +179,12 @@ const CARD_CSS: &str = "
 /* Chrome — header drag strip + resize grip. Kept transparent so the paper bg
    shows through; only a hairline divider and muted ink hint at the affordances.
    Per-color is inherited (the chrome sits inside the coloured card). */
-.waynote-header {
+.ezstickynotes-header {
     min-height: 30px;
     padding: 1px 0 2px 0;
     border-bottom: 1px solid rgba(0,0,0,0.10);
 }
-.waynote-header-title {
+.ezstickynotes-header-title {
     font-size: 0.80em;
     font-weight: 600;
     color: #6E6447;
@@ -197,8 +197,8 @@ const CARD_CSS: &str = "
    faint ink marks on the paper that firm up on hover. The icon/label inherits the
    button's per-paper colour; the symbolic palette is forced to currentColor so it
    never renders white. */
-button.waynote-layer-btn,
-menubutton.waynote-layer-btn {
+button.ezstickynotes-layer-btn,
+menubutton.ezstickynotes-layer-btn {
     margin: 0 1px;
     padding: 0;
     background: transparent;
@@ -206,8 +206,8 @@ menubutton.waynote-layer-btn {
     border: none;
     box-shadow: none;
 }
-button.waynote-layer-btn,
-menubutton.waynote-layer-btn > button {
+button.ezstickynotes-layer-btn,
+menubutton.ezstickynotes-layer-btn > button {
     min-width: 24px;
     min-height: 24px;
     padding: 0;
@@ -223,10 +223,10 @@ menubutton.waynote-layer-btn > button {
 /* Every icon/glyph gets an identical 16px square box so all header controls are
    the same size. 16px is the symbolic icons' native grid (1× scale = pixel-perfect
    and uniform; non-integer scales like 13/16 round per-icon and look uneven). */
-button.waynote-layer-btn image,
-button.waynote-layer-btn label,
-menubutton.waynote-layer-btn > button image,
-menubutton.waynote-layer-btn > button label {
+button.ezstickynotes-layer-btn image,
+button.ezstickynotes-layer-btn label,
+menubutton.ezstickynotes-layer-btn > button image,
+menubutton.ezstickynotes-layer-btn > button label {
     color: inherit;
     opacity: 0.55;
     -gtk-icon-size: 16px;
@@ -234,85 +234,85 @@ menubutton.waynote-layer-btn > button label {
     min-height: 16px;
     -gtk-icon-palette: success currentColor, warning currentColor, error currentColor;
 }
-button.waynote-layer-btn:hover image,
-button.waynote-layer-btn:hover label,
-button.waynote-layer-btn:active image,
-button.waynote-layer-btn:active label,
-menubutton.waynote-layer-btn:hover > button image,
-menubutton.waynote-layer-btn:hover > button label,
-menubutton.waynote-layer-btn:checked > button image,
-menubutton.waynote-layer-btn:checked > button label {
+button.ezstickynotes-layer-btn:hover image,
+button.ezstickynotes-layer-btn:hover label,
+button.ezstickynotes-layer-btn:active image,
+button.ezstickynotes-layer-btn:active label,
+menubutton.ezstickynotes-layer-btn:hover > button image,
+menubutton.ezstickynotes-layer-btn:hover > button label,
+menubutton.ezstickynotes-layer-btn:checked > button image,
+menubutton.ezstickynotes-layer-btn:checked > button label {
     opacity: 1.0;
 }
-button.waynote-layer-btn:hover,
-menubutton.waynote-layer-btn:hover > button,
-menubutton.waynote-layer-btn > button:hover {
+button.ezstickynotes-layer-btn:hover,
+menubutton.ezstickynotes-layer-btn:hover > button,
+menubutton.ezstickynotes-layer-btn > button:hover {
     background-color: alpha(currentColor, 0.08);
 }
-button.waynote-layer-btn:active,
-menubutton.waynote-layer-btn:checked > button,
-menubutton.waynote-layer-btn > button:active,
-menubutton.waynote-layer-btn > button:checked {
+button.ezstickynotes-layer-btn:active,
+menubutton.ezstickynotes-layer-btn:checked > button,
+menubutton.ezstickynotes-layer-btn > button:active,
+menubutton.ezstickynotes-layer-btn > button:checked {
     background-color: alpha(currentColor, 0.13);
 }
 /* Pinned: the pin button reads as active — full ink + a steady wash (the symbolic
    set has no separate unpin icon, so the active state carries the meaning). */
-button.waynote-layer-btn.waynote-pinned image,
-button.waynote-layer-btn.waynote-pinned label {
+button.ezstickynotes-layer-btn.ezstickynotes-pinned image,
+button.ezstickynotes-layer-btn.ezstickynotes-pinned label {
     opacity: 1.0;
 }
-button.waynote-layer-btn.waynote-pinned {
+button.ezstickynotes-layer-btn.ezstickynotes-pinned {
     background-color: alpha(currentColor, 0.16);
 }
 /* Disabled (the layer ▲/▼ button while the note is pinned): clearly greyed. */
-button.waynote-layer-btn:disabled image,
-button.waynote-layer-btn:disabled label {
+button.ezstickynotes-layer-btn:disabled image,
+button.ezstickynotes-layer-btn:disabled label {
     opacity: 0.25;
 }
 /* Per-paper ink: muted idle colour (above), full ink on hover/active. */
-.waynote-card.yellow button.waynote-layer-btn,
-.waynote-card.yellow menubutton.waynote-layer-btn > button { color: #8A7F5E; }
-.waynote-card.green button.waynote-layer-btn,
-.waynote-card.green menubutton.waynote-layer-btn > button { color: #5E7355; }
-.waynote-card.blue button.waynote-layer-btn,
-.waynote-card.blue menubutton.waynote-layer-btn > button { color: #5A6E80; }
-.waynote-card.pink button.waynote-layer-btn,
-.waynote-card.pink menubutton.waynote-layer-btn > button { color: #836670; }
-.waynote-card.purple button.waynote-layer-btn,
-.waynote-card.purple menubutton.waynote-layer-btn > button { color: #6E6383; }
-.waynote-card.gray button.waynote-layer-btn,
-.waynote-card.gray menubutton.waynote-layer-btn > button { color: #73726C; }
-.waynote-card.orange button.waynote-layer-btn,
-.waynote-card.orange menubutton.waynote-layer-btn > button { color: #8A7152; }
-.waynote-card.yellow button.waynote-layer-btn:hover,
-.waynote-card.yellow button.waynote-layer-btn:active,
-.waynote-card.yellow menubutton.waynote-layer-btn:hover > button,
-.waynote-card.yellow menubutton.waynote-layer-btn:checked > button { color: #403A28; }
-.waynote-card.green button.waynote-layer-btn:hover,
-.waynote-card.green button.waynote-layer-btn:active,
-.waynote-card.green menubutton.waynote-layer-btn:hover > button,
-.waynote-card.green menubutton.waynote-layer-btn:checked > button { color: #283322; }
-.waynote-card.blue button.waynote-layer-btn:hover,
-.waynote-card.blue button.waynote-layer-btn:active,
-.waynote-card.blue menubutton.waynote-layer-btn:hover > button,
-.waynote-card.blue menubutton.waynote-layer-btn:checked > button { color: #243240; }
-.waynote-card.pink button.waynote-layer-btn:hover,
-.waynote-card.pink button.waynote-layer-btn:active,
-.waynote-card.pink menubutton.waynote-layer-btn:hover > button,
-.waynote-card.pink menubutton.waynote-layer-btn:checked > button { color: #3C2630; }
-.waynote-card.purple button.waynote-layer-btn:hover,
-.waynote-card.purple button.waynote-layer-btn:active,
-.waynote-card.purple menubutton.waynote-layer-btn:hover > button,
-.waynote-card.purple menubutton.waynote-layer-btn:checked > button { color: #322A40; }
-.waynote-card.gray button.waynote-layer-btn:hover,
-.waynote-card.gray button.waynote-layer-btn:active,
-.waynote-card.gray menubutton.waynote-layer-btn:hover > button,
-.waynote-card.gray menubutton.waynote-layer-btn:checked > button { color: #33322E; }
-.waynote-card.orange button.waynote-layer-btn:hover,
-.waynote-card.orange button.waynote-layer-btn:active,
-.waynote-card.orange menubutton.waynote-layer-btn:hover > button,
-.waynote-card.orange menubutton.waynote-layer-btn:checked > button { color: #43321F; }
-.waynote-grip {
+.ezstickynotes-card.yellow button.ezstickynotes-layer-btn,
+.ezstickynotes-card.yellow menubutton.ezstickynotes-layer-btn > button { color: #8A7F5E; }
+.ezstickynotes-card.green button.ezstickynotes-layer-btn,
+.ezstickynotes-card.green menubutton.ezstickynotes-layer-btn > button { color: #5E7355; }
+.ezstickynotes-card.blue button.ezstickynotes-layer-btn,
+.ezstickynotes-card.blue menubutton.ezstickynotes-layer-btn > button { color: #5A6E80; }
+.ezstickynotes-card.pink button.ezstickynotes-layer-btn,
+.ezstickynotes-card.pink menubutton.ezstickynotes-layer-btn > button { color: #836670; }
+.ezstickynotes-card.purple button.ezstickynotes-layer-btn,
+.ezstickynotes-card.purple menubutton.ezstickynotes-layer-btn > button { color: #6E6383; }
+.ezstickynotes-card.gray button.ezstickynotes-layer-btn,
+.ezstickynotes-card.gray menubutton.ezstickynotes-layer-btn > button { color: #73726C; }
+.ezstickynotes-card.orange button.ezstickynotes-layer-btn,
+.ezstickynotes-card.orange menubutton.ezstickynotes-layer-btn > button { color: #8A7152; }
+.ezstickynotes-card.yellow button.ezstickynotes-layer-btn:hover,
+.ezstickynotes-card.yellow button.ezstickynotes-layer-btn:active,
+.ezstickynotes-card.yellow menubutton.ezstickynotes-layer-btn:hover > button,
+.ezstickynotes-card.yellow menubutton.ezstickynotes-layer-btn:checked > button { color: #403A28; }
+.ezstickynotes-card.green button.ezstickynotes-layer-btn:hover,
+.ezstickynotes-card.green button.ezstickynotes-layer-btn:active,
+.ezstickynotes-card.green menubutton.ezstickynotes-layer-btn:hover > button,
+.ezstickynotes-card.green menubutton.ezstickynotes-layer-btn:checked > button { color: #283322; }
+.ezstickynotes-card.blue button.ezstickynotes-layer-btn:hover,
+.ezstickynotes-card.blue button.ezstickynotes-layer-btn:active,
+.ezstickynotes-card.blue menubutton.ezstickynotes-layer-btn:hover > button,
+.ezstickynotes-card.blue menubutton.ezstickynotes-layer-btn:checked > button { color: #243240; }
+.ezstickynotes-card.pink button.ezstickynotes-layer-btn:hover,
+.ezstickynotes-card.pink button.ezstickynotes-layer-btn:active,
+.ezstickynotes-card.pink menubutton.ezstickynotes-layer-btn:hover > button,
+.ezstickynotes-card.pink menubutton.ezstickynotes-layer-btn:checked > button { color: #3C2630; }
+.ezstickynotes-card.purple button.ezstickynotes-layer-btn:hover,
+.ezstickynotes-card.purple button.ezstickynotes-layer-btn:active,
+.ezstickynotes-card.purple menubutton.ezstickynotes-layer-btn:hover > button,
+.ezstickynotes-card.purple menubutton.ezstickynotes-layer-btn:checked > button { color: #322A40; }
+.ezstickynotes-card.gray button.ezstickynotes-layer-btn:hover,
+.ezstickynotes-card.gray button.ezstickynotes-layer-btn:active,
+.ezstickynotes-card.gray menubutton.ezstickynotes-layer-btn:hover > button,
+.ezstickynotes-card.gray menubutton.ezstickynotes-layer-btn:checked > button { color: #33322E; }
+.ezstickynotes-card.orange button.ezstickynotes-layer-btn:hover,
+.ezstickynotes-card.orange button.ezstickynotes-layer-btn:active,
+.ezstickynotes-card.orange menubutton.ezstickynotes-layer-btn:hover > button,
+.ezstickynotes-card.orange menubutton.ezstickynotes-layer-btn:checked > button { color: #43321F; }
+.ezstickynotes-grip {
     color: #8A7F5E;
     opacity: 0.55;
     margin: 0 2px 2px 0;
@@ -323,34 +323,34 @@ button.waynote-layer-btn:disabled label {
 /* Rolled up (window-shade): the content is hidden by the widget tree, so only the
    card's own vertical padding and the header's divider still claim height. Both
    paddings shrink together — dropping only one gives a lopsided bar. The
-   `.waynote-conflict` selector is repeated so a conflicting note's extra
+   `.ezstickynotes-conflict` selector is repeated so a conflicting note's extra
    border-bottom cannot make its collapsed bar 1px taller than a clean one. */
-.waynote-card.waynote-collapsed {
+.ezstickynotes-card.ezstickynotes-collapsed {
     padding-top: 4px;
     padding-bottom: 4px;
 }
-.waynote-card.waynote-collapsed .waynote-header,
-.waynote-card.waynote-collapsed .waynote-header.waynote-conflict {
+.ezstickynotes-card.ezstickynotes-collapsed .ezstickynotes-header,
+.ezstickynotes-card.ezstickynotes-collapsed .ezstickynotes-header.ezstickynotes-conflict {
     border-bottom: none;
 }
 /* Conflict indicator: a subtle amber tint on the header strip plus a real
    Label pill (toggled by set_visible — no CSS pseudo-elements, which are
    version-fragile in GTK). The Controller calls NoteChrome::set_conflict(). */
-.waynote-header.waynote-conflict {
+.ezstickynotes-header.ezstickynotes-conflict {
     background: rgba(200, 120, 30, 0.12);
     border-bottom: 1px solid rgba(200, 120, 30, 0.40);
 }
-.waynote-conflict-pill {
+.ezstickynotes-conflict-pill {
     font-size: 0.72em;
     font-weight: 600;
     color: #C8781E;
     margin-left: 6px;
 }
 /* Edit-mode raw-markdown view: needs an explicit readable colour because the
-   `.waynote-card text { color: transparent }` rule above would otherwise hide it.
+   `.ezstickynotes-card text { color: transparent }` rule above would otherwise hide it.
    Two-class specificity beats that rule. Monospace + a visible caret. */
-.waynote-card .waynote-edit text,
-.waynote-card .waynote-edit {
+.ezstickynotes-card .ezstickynotes-edit text,
+.ezstickynotes-card .ezstickynotes-edit {
     color: #2e2a22;
     caret-color: #2e2a22;
     font-family: monospace;
@@ -695,7 +695,7 @@ pub fn render_view(
 }
 
 /// Build a styled card widget (gtk::Box) wrapping a rendered TextView.
-/// The box carries CSS class `.waynote-card.<color>` for the paper look.
+/// The box carries CSS class `.ezstickynotes-card.<color>` for the paper look.
 pub fn render_note(
     doc: &RenderDoc,
     opts: &RenderOpts,
@@ -703,7 +703,7 @@ pub fn render_note(
 ) -> gtk::Box {
     let text_view = render_view(doc, opts, on_toggle);
     let card = gtk::Box::new(Orientation::Vertical, 0);
-    card.add_css_class("waynote-card");
+    card.add_css_class("ezstickynotes-card");
     card.add_css_class(&opts.color);
     card.append(&text_view);
     card
@@ -1235,7 +1235,7 @@ impl NoteView {
         }));
 
         let indicator = Label::new(Some("● view"));
-        indicator.add_css_class("waynote-mode-pill");
+        indicator.add_css_class("ezstickynotes-mode-pill");
         indicator.set_halign(gtk::Align::End);
         indicator.set_margin_end(4);
         indicator.set_margin_top(2);
@@ -1248,7 +1248,7 @@ impl NoteView {
         stack.set_transition_type(gtk::StackTransitionType::None);
 
         let outer = gtk::Box::new(Orientation::Vertical, 0);
-        outer.add_css_class("waynote-card");
+        outer.add_css_class("ezstickynotes-card");
         outer.add_css_class(color);
         outer.append(&indicator);
         outer.append(&stack);
@@ -1544,7 +1544,7 @@ fn build_edit_view() -> TextView {
     // TextView shows RAW markdown with NO tags, so without an explicit colour it
     // would render transparent (invisible). Give it a readable dark ink that
     // works on all seven pastel papers.
-    tv.add_css_class("waynote-edit");
+    tv.add_css_class("ezstickynotes-edit");
     tv
 }
 
@@ -1780,12 +1780,12 @@ fn set_button_icon(button: &Button, icon_name: &str, glyph: &str) {
 const HEADER_BTN_PX: i32 = 24;
 
 /// Apply the shared header-control treatment to a plain `Button` (lock / layer):
-/// frameless + flat, the `.waynote-layer-btn` look, no keyboard focus, and a
+/// frameless + flat, the `.ezstickynotes-layer-btn` look, no keyboard focus, and a
 /// pointer cursor (GTK4 sets the cursor via the widget API, not CSS).
 fn finish_header_button(button: &Button) {
     button.set_has_frame(false);
     button.add_css_class("flat");
-    button.add_css_class("waynote-layer-btn");
+    button.add_css_class("ezstickynotes-layer-btn");
     button.set_can_focus(false);
     button.set_valign(gtk::Align::Center);
     button.set_cursor_from_name(Some("pointer"));
@@ -1808,7 +1808,7 @@ fn build_color_button(sink: &EventSink) -> Button {
 
     let popover = gtk::Popover::new();
     let palette = gtk::Box::new(Orientation::Horizontal, 6);
-    palette.add_css_class("waynote-color-palette");
+    palette.add_css_class("ezstickynotes-color-palette");
     for color in theme::NOTE_COLORS {
         palette.append(&build_color_swatch(color, sink, &popover));
     }
@@ -1827,7 +1827,7 @@ fn build_color_button(sink: &EventSink) -> Button {
 
 fn build_color_swatch(color: &'static str, sink: &EventSink, popover: &gtk::Popover) -> Button {
     let swatch = Button::new();
-    swatch.add_css_class("waynote-swatch");
+    swatch.add_css_class("ezstickynotes-swatch");
     swatch.add_css_class(color);
     swatch.set_tooltip_text(Some(color));
     swatch.set_can_focus(false);
@@ -1904,11 +1904,11 @@ impl NoteChrome {
         // wrapper's `column`; strip it from the NoteView's own widget so the look
         // is applied exactly once (no double padding / shadow / border).
         let color = note_view.borrow().state.borrow().color.clone();
-        content.remove_css_class("waynote-card");
+        content.remove_css_class("ezstickynotes-card");
         content.remove_css_class(&color);
 
         let title_label = Label::new(Some(title));
-        title_label.add_css_class("waynote-header-title");
+        title_label.add_css_class("ezstickynotes-header-title");
         title_label.set_halign(gtk::Align::Start);
         title_label.set_hexpand(true);
         title_label.set_ellipsize(gtk::pango::EllipsizeMode::End);
@@ -1916,7 +1916,7 @@ impl NoteChrome {
 
         // Conflict pill: a real Label toggled by set_visible (no CSS pseudo-elements).
         let conflict_label = Label::new(Some("⚠ conflict copy saved"));
-        conflict_label.add_css_class("waynote-conflict-pill");
+        conflict_label.add_css_class("ezstickynotes-conflict-pill");
         conflict_label.set_halign(gtk::Align::End);
         conflict_label.set_can_focus(false);
         conflict_label.set_visible(false);
@@ -1991,18 +1991,18 @@ impl NoteChrome {
         controls.set_can_focus(false);
 
         let header = gtk::Box::new(Orientation::Horizontal, 0);
-        header.add_css_class("waynote-header");
+        header.add_css_class("ezstickynotes-header");
         header.append(&drag_handle);
         header.append(&controls);
         // The header must not steal the content's pointer/keyboard — it only hosts
         // a drag gesture (on the handle) + the layer button, so it is not focusable.
         header.set_can_focus(false);
         // Fill the full card width so the WHOLE top strip is a drag target (not
-        // just the title text). The min-height comes from `.waynote-header` CSS.
+        // just the title text). The min-height comes from `.ezstickynotes-header` CSS.
         header.set_hexpand(true);
 
         let column = gtk::Box::new(Orientation::Vertical, 0);
-        column.add_css_class("waynote-card");
+        column.add_css_class("ezstickynotes-card");
         column.add_css_class(&note_view.borrow().state.borrow().color);
         column.append(&header);
         column.append(&content);
@@ -2010,7 +2010,7 @@ impl NoteChrome {
         // The grip floats over the content's bottom-right corner via the overlay;
         // it is small so it does not occlude the content beneath it.
         let grip = Label::new(Some("◢"));
-        grip.add_css_class("waynote-grip");
+        grip.add_css_class("ezstickynotes-grip");
         grip.set_halign(gtk::Align::End);
         grip.set_valign(gtk::Align::End);
         grip.set_can_focus(false);
@@ -2068,11 +2068,11 @@ impl NoteChrome {
         self.grip.set_visible(!collapsed);
         // Guarded like the tooltip below: GTK notifies `css-classes` on every
         // add/remove call, changed or not.
-        if self.column.has_css_class("waynote-collapsed") != collapsed {
+        if self.column.has_css_class("ezstickynotes-collapsed") != collapsed {
             if collapsed {
-                self.column.add_css_class("waynote-collapsed");
+                self.column.add_css_class("ezstickynotes-collapsed");
             } else {
-                self.column.remove_css_class("waynote-collapsed");
+                self.column.remove_css_class("ezstickynotes-collapsed");
             }
         }
         // Guarded for the same reason: `set_tooltip_text` notifies its property on
@@ -2140,7 +2140,7 @@ impl NoteChrome {
 
     /// Update the pin-toggle button to reflect the note's `pinned` (anchored) state.
     /// The pin icon is the same in both states (the symbolic set has no "unpin"); the
-    /// `.waynote-pinned` class makes the pinned state read as active. While pinned the
+    /// `.ezstickynotes-pinned` class makes the pinned state read as active. While pinned the
     /// layer ▲/▼ button is disabled, since a pinned note's layer is frozen.
     pub fn set_pinned(&self, pinned: bool) {
         use gtk::prelude::WidgetExt;
@@ -2152,9 +2152,9 @@ impl NoteChrome {
         };
         self.pin_button.set_tooltip_text(Some(tip));
         if pinned {
-            self.pin_button.add_css_class("waynote-pinned");
+            self.pin_button.add_css_class("ezstickynotes-pinned");
         } else {
-            self.pin_button.remove_css_class("waynote-pinned");
+            self.pin_button.remove_css_class("ezstickynotes-pinned");
         }
         // A pinned note's layer is frozen: disable the ▲/▼ toggle.
         self.layer_button.set_sensitive(!pinned);
@@ -2178,7 +2178,7 @@ impl NoteChrome {
         }
         let popover = gtk::Popover::new();
         let list = gtk::Box::new(Orientation::Vertical, 2);
-        list.add_css_class("waynote-monitor-menu");
+        list.add_css_class("ezstickynotes-monitor-menu");
         for (i, label) in items.iter().enumerate() {
             let row = Button::with_label(label);
             row.add_css_class("flat");
@@ -2199,13 +2199,13 @@ impl NoteChrome {
         self.monitor_button.set_visible(true);
     }
 
-    /// Toggle the `.waynote-active` accent on the card — set while the note is the
+    /// Toggle the `.ezstickynotes-active` accent on the card — set while the note is the
     /// foreground one (being edited, dragged, or resized) so it's visually distinct.
     pub fn set_active(&self, active: bool) {
         if active {
-            self.column.add_css_class("waynote-active");
+            self.column.add_css_class("ezstickynotes-active");
         } else {
-            self.column.remove_css_class("waynote-active");
+            self.column.remove_css_class("ezstickynotes-active");
         }
     }
 
@@ -2227,9 +2227,9 @@ impl NoteChrome {
     pub fn set_conflict(&self, conflict: bool) {
         self.conflict_label.set_visible(conflict);
         if conflict {
-            self.header.add_css_class("waynote-conflict");
+            self.header.add_css_class("ezstickynotes-conflict");
         } else {
-            self.header.remove_css_class("waynote-conflict");
+            self.header.remove_css_class("ezstickynotes-conflict");
         }
     }
 

@@ -24,7 +24,7 @@ pub struct Config {
     pub log_level: String,
     /// Default for the "confirm before delete" prompt. The runtime toggle (popover
     /// checkbox / tray) is persisted separately in `runtime.toml`, which overrides
-    /// this — so Waynote never rewrites the user's config.
+    /// this — so EZstickynotes never rewrites the user's config.
     pub confirm_delete: bool,
     #[serde(flatten)]
     pub extra: BTreeMap<String, toml::Value>,
@@ -111,10 +111,10 @@ mod tests {
     fn partial_config_overrides_only_specified_keys() {
         let dir = tempfile::tempdir().unwrap();
         let base = dir.path().to_str().unwrap().to_string();
-        let waynote_dir = std::path::Path::new(&base).join("waynote");
-        std::fs::create_dir_all(&waynote_dir).unwrap();
+        let ezstickynotes_dir = std::path::Path::new(&base).join("ezstickynotes");
+        std::fs::create_dir_all(&ezstickynotes_dir).unwrap();
 
-        let config_file = waynote_dir.join("config.toml");
+        let config_file = ezstickynotes_dir.join("config.toml");
         std::fs::write(&config_file, r#"default_color = "blue""#).unwrap();
 
         let paths = Paths::from_env(|k| match k {
@@ -135,10 +135,10 @@ mod tests {
     fn unknown_key_is_preserved_in_extra() {
         let dir = tempfile::tempdir().unwrap();
         let base = dir.path().to_str().unwrap().to_string();
-        let waynote_dir = std::path::Path::new(&base).join("waynote");
-        std::fs::create_dir_all(&waynote_dir).unwrap();
+        let ezstickynotes_dir = std::path::Path::new(&base).join("ezstickynotes");
+        std::fs::create_dir_all(&ezstickynotes_dir).unwrap();
 
-        let config_file = waynote_dir.join("config.toml");
+        let config_file = ezstickynotes_dir.join("config.toml");
         std::fs::write(&config_file, r#"wat = 1"#).unwrap();
 
         let paths = Paths::from_env(|k| match k {
@@ -159,10 +159,10 @@ mod tests {
     fn broken_toml_returns_defaults_without_panic() {
         let dir = tempfile::tempdir().unwrap();
         let base = dir.path().to_str().unwrap().to_string();
-        let waynote_dir = std::path::Path::new(&base).join("waynote");
-        std::fs::create_dir_all(&waynote_dir).unwrap();
+        let ezstickynotes_dir = std::path::Path::new(&base).join("ezstickynotes");
+        std::fs::create_dir_all(&ezstickynotes_dir).unwrap();
 
-        let config_file = waynote_dir.join("config.toml");
+        let config_file = ezstickynotes_dir.join("config.toml");
         std::fs::write(&config_file, "this is not valid toml [[").unwrap();
 
         let paths = Paths::from_env(|k| match k {

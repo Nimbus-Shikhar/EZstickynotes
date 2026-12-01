@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Waynote
+Name=EZstickynotes
 Comment=Wayland-native markdown sticky notes
-Exec=waynote
-Icon=waynote
+Exec=ezstickynotes
+Icon=ezstickynotes
 Categories=Utility;TextEditor;
 Keywords=notes;sticky;markdown;wayland;
 StartupNotify=false

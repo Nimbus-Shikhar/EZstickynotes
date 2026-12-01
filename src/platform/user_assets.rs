@@ -9,22 +9,22 @@ use super::autostart::unit_file_contents;
 
 /// PURE: the `.desktop` entry contents.
 pub fn desktop_entry_contents() -> String {
-    include_str!("../../packaging/waynote.desktop").into()
+    include_str!("../../packaging/ezstickynotes.desktop").into()
 }
 
 /// PURE: icon SVG target path under `data_home`.
 pub fn icon_svg_target(data_home: &Path) -> PathBuf {
-    data_home.join("icons/hicolor/scalable/apps/waynote.svg")
+    data_home.join("icons/hicolor/scalable/apps/ezstickynotes.svg")
 }
 
 /// PURE: `.desktop` target path under `data_home`.
 pub fn desktop_target(data_home: &Path) -> PathBuf {
-    data_home.join("applications/waynote.desktop")
+    data_home.join("applications/ezstickynotes.desktop")
 }
 
 /// PURE: systemd user unit target path under `config_home`.
 pub fn unit_target(config_home: &Path) -> PathBuf {
-    config_home.join("systemd/user/waynote.service")
+    config_home.join("systemd/user/ezstickynotes.service")
 }
 
 /// Roots for install (injected so tempdir tests don't touch the real HOME).
@@ -63,9 +63,9 @@ mod tests {
     fn desktop_entry_has_required_keys() {
         let d = desktop_entry_contents();
         assert!(d.contains("[Desktop Entry]"));
-        assert!(d.contains("Name=Waynote"));
-        assert!(d.contains("Exec=waynote"));
-        assert!(d.contains("Icon=waynote"));
+        assert!(d.contains("Name=EZstickynotes"));
+        assert!(d.contains("Exec=ezstickynotes"));
+        assert!(d.contains("Icon=ezstickynotes"));
         assert!(d.contains("Type=Application"));
     }
 
@@ -75,10 +75,10 @@ mod tests {
         let cfg = Path::new("/c");
         assert_eq!(
             icon_svg_target(data),
-            Path::new("/d/icons/hicolor/scalable/apps/waynote.svg")
+            Path::new("/d/icons/hicolor/scalable/apps/ezstickynotes.svg")
         );
-        assert_eq!(desktop_target(data), Path::new("/d/applications/waynote.desktop"));
-        assert_eq!(unit_target(cfg), Path::new("/c/systemd/user/waynote.service"));
+        assert_eq!(desktop_target(data), Path::new("/d/applications/ezstickynotes.desktop"));
+        assert_eq!(unit_target(cfg), Path::new("/c/systemd/user/ezstickynotes.service"));
     }
 
     #[test]
@@ -87,7 +87,7 @@ mod tests {
         let roots = InstallRoots {
             data_home: dir.path().join("data"),
             config_home: dir.path().join("cfg"),
-            exec_path: "/usr/bin/waynote".into(),
+            exec_path: "/usr/bin/ezstickynotes".into(),
         };
         let written = install_all(&roots, "<svg/>").unwrap();
         assert_eq!(written.len(), 3);
@@ -95,6 +95,6 @@ mod tests {
         assert!(desktop_target(&roots.data_home).exists());
         assert!(unit_target(&roots.config_home).exists());
         let unit = std::fs::read_to_string(unit_target(&roots.config_home)).unwrap();
-        assert!(unit.contains("ExecStart=/usr/bin/waynote"));
+        assert!(unit.contains("ExecStart=/usr/bin/ezstickynotes"));
     }
 }

@@ -1,13 +1,13 @@
 #!/bin/bash
 # Smoke driver for the repaint + input-region spike.
-# Launches waynote, drives each spike case in sequence, and prints compositor
+# Launches ezstickynotes, drives each spike case in sequence, and prints compositor
 # surface state + visual expectations for manual verification.
 
 set -euo pipefail
 
-WAYNOTE_BIN="${WAYNOTE_BIN:-./target/debug/waynote}"
+EZSTICKYNOTES_BIN="${EZSTICKYNOTES_BIN:-./target/debug/ezstickynotes}"
 PAUSE_SEC=2
-APP_ID="dev.mryll.waynote"
+APP_ID="io.github.nimbus-shikhar.ezstickynotes"
 
 # Detect if running under Sway (SWAYSOCK or XDG_CURRENT_DESKTOP).
 detect_compositor() {
@@ -38,8 +38,8 @@ invoke_action() {
     echo "  Invoking: $action"
     gdbus call \
         --session \
-        --dest="dev.mryll.waynote" \
-        --object-path="/dev/mryll/waynote" \
+        --dest="io.github.nimbus-shikhar.ezstickynotes" \
+        --object-path="/io/github/nimbus_shikhar/ezstickynotes" \
         --method="org.freedesktop.Application.ActivateAction" \
         "$action" \
         "[]" \
@@ -52,9 +52,9 @@ main() {
     echo ""
 
     # Launch the app in the background; fail loudly if the binary is missing.
-    echo "[1/7] Launching waynote..."
-    [ -x "$WAYNOTE_BIN" ] || { echo "ERROR: waynote binary not found or not executable: $WAYNOTE_BIN" >&2; exit 1; }
-    "$WAYNOTE_BIN" &
+    echo "[1/7] Launching ezstickynotes..."
+    [ -x "$EZSTICKYNOTES_BIN" ] || { echo "ERROR: ezstickynotes binary not found or not executable: $EZSTICKYNOTES_BIN" >&2; exit 1; }
+    "$EZSTICKYNOTES_BIN" &
     APP_PID=$!
     sleep 2  # Let the app start and register actions.
 

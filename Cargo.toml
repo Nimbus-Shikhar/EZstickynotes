@@ -1,11 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["crates/ezstickynotes-core", "crates/smart-paste"]
+
 [package]
-name = "waynote"
+name = "ezstickynotes"
 version = "0.1.9"
 edition = "2021"
 license = "MIT"
 description = "Wayland-native markdown sticky notes for tiling WMs (wlr-layer-shell)"
-repository = "https://github.com/mryll/waynote"
-homepage = "https://github.com/mryll/waynote"
+repository = "https://github.com/Nimbus-Shikhar/EZstickynotes"
+homepage = "https://github.com/Nimbus-Shikhar/EZstickynotes"
 readme = "README.md"
 keywords = ["wayland", "sticky-notes", "markdown", "layer-shell", "gtk4"]
 categories = ["gui", "command-line-utilities"]

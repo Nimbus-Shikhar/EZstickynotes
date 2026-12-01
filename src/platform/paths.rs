@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-/// Manages XDG-compliant paths for Waynote data, state, and config.
+/// Manages XDG-compliant paths for EZstickynotes data, state, and config.
 #[derive(Clone)]
 pub struct Paths {
     data: PathBuf,
@@ -39,9 +39,9 @@ impl Paths {
         }
     }
 
-    /// Path to the notes directory: `<data>/waynote/notes`
+    /// Path to the notes directory: `<data>/ezstickynotes/notes`
     pub fn notes_dir(&self) -> PathBuf {
-        self.data.join("waynote").join("notes")
+        self.data.join("ezstickynotes").join("notes")
     }
 
     /// Path to attachments for a specific note: `<notes_dir>/attachments/<id>`
@@ -49,30 +49,30 @@ impl Paths {
         self.notes_dir().join("attachments").join(id)
     }
 
-    /// Path to the app trash directory: `<data>/waynote/trash`.
+    /// Path to the app trash directory: `<data>/ezstickynotes/trash`.
     ///
     /// Sits ALONGSIDE `notes/` (not inside it), so `load_all`/`rescan` — which
     /// only scan `notes/` — never pick up trashed files. Spec §4.6 allows an app
     /// trash dir; this is reliable across all wlr compositors (no D-Bus portal).
     pub fn trash_dir(&self) -> PathBuf {
-        self.data.join("waynote").join("trash")
+        self.data.join("ezstickynotes").join("trash")
     }
 
-    /// Path to the layout file: `<state>/waynote/layout.toml`
+    /// Path to the layout file: `<state>/ezstickynotes/layout.toml`
     pub fn layout_file(&self) -> PathBuf {
-        self.state.join("waynote").join("layout.toml")
+        self.state.join("ezstickynotes").join("layout.toml")
     }
 
-    /// Path to the app-managed runtime prefs: `<state>/waynote/runtime.toml`.
+    /// Path to the app-managed runtime prefs: `<state>/ezstickynotes/runtime.toml`.
     /// Holds UI toggles (e.g. confirm-before-delete) that the app/tray change —
     /// kept OUT of the user's hand-editable config.toml.
     pub fn runtime_prefs_file(&self) -> PathBuf {
-        self.state.join("waynote").join("runtime.toml")
+        self.state.join("ezstickynotes").join("runtime.toml")
     }
 
-    /// Path to the config file: `<config>/waynote/config.toml`
+    /// Path to the config file: `<config>/ezstickynotes/config.toml`
     pub fn config_file(&self) -> PathBuf {
-        self.config.join("waynote").join("config.toml")
+        self.config.join("ezstickynotes").join("config.toml")
     }
 
     /// The XDG data home root (`$XDG_DATA_HOME` or `~/.local/share`).
@@ -145,7 +145,7 @@ mod tests {
         };
 
         let paths = Paths::from_env(env);
-        assert_eq!(paths.notes_dir(), PathBuf::from("/x/data/waynote/notes"));
+        assert_eq!(paths.notes_dir(), PathBuf::from("/x/data/ezstickynotes/notes"));
     }
 
     #[test]
@@ -158,7 +158,7 @@ mod tests {
         let paths = Paths::from_env(env);
         assert_eq!(
             paths.attachments_dir("ID"),
-            PathBuf::from("/x/data/waynote/notes/attachments/ID")
+            PathBuf::from("/x/data/ezstickynotes/notes/attachments/ID")
         );
     }
 
@@ -170,7 +170,7 @@ mod tests {
         };
 
         let paths = Paths::from_env(env);
-        assert_eq!(paths.trash_dir(), PathBuf::from("/x/data/waynote/trash"));
+        assert_eq!(paths.trash_dir(), PathBuf::from("/x/data/ezstickynotes/trash"));
         // Must NOT be inside notes_dir (else load_all/rescan could pick it up).
         assert!(!paths.trash_dir().starts_with(paths.notes_dir()));
     }
@@ -183,7 +183,7 @@ mod tests {
         };
 
         let paths = Paths::from_env(env);
-        assert_eq!(paths.layout_file(), PathBuf::from("/x/state/waynote/layout.toml"));
+        assert_eq!(paths.layout_file(), PathBuf::from("/x/state/ezstickynotes/layout.toml"));
     }
 
     #[test]
@@ -194,7 +194,7 @@ mod tests {
         };
 
         let paths = Paths::from_env(env);
-        assert_eq!(paths.config_file(), PathBuf::from("/x/cfg/waynote/config.toml"));
+        assert_eq!(paths.config_file(), PathBuf::from("/x/cfg/ezstickynotes/config.toml"));
     }
 
     #[test]

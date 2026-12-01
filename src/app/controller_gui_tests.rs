@@ -263,7 +263,7 @@ fn map_and_wait(window: &gtk::ApplicationWindow, expected: Option<gtk::cairo::Re
     let expected = expected
         .map(|r| vec![r.x(), r.y(), r.width(), r.height()])
         .unwrap_or_default();
-    eprintln!("WAYNOTE_MAP_BEGIN {expected:?}");
+    eprintln!("EZSTICKYNOTES_MAP_BEGIN {expected:?}");
     let frames = Rc::new(Cell::new(0));
     let tick_frames = frames.clone();
     let tick = window.add_tick_callback(move |_, _| {
@@ -273,7 +273,7 @@ fn map_and_wait(window: &gtk::ApplicationWindow, expected: Option<gtk::cairo::Re
     window.present();
     wait_until(|| window.is_mapped() && frames.get() >= 2);
     tick.remove();
-    eprintln!("WAYNOTE_MAP_END");
+    eprintln!("EZSTICKYNOTES_MAP_END");
 }
 
 fn check_surface_remapping(ctrl: &Rc<RefCell<Controller>>, id: &NoteId) {
@@ -337,7 +337,7 @@ fn gui_regressions() {
     let display = gtk::gdk::Display::default().unwrap();
     let app = gtk::Application::builder()
         .application_id(format!(
-            "dev.mryll.waynote.regression.p{}",
+            "io.github.nimbus-shikhar.ezstickynotes.regression.p{}",
             std::process::id()
         ))
         .build();

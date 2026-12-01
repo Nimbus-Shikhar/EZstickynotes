@@ -1,4 +1,4 @@
-//! `waynote doctor` — diagnostics. Per-check pass/fail logic + report formatting
+//! `ezstickynotes doctor` — diagnostics. Per-check pass/fail logic + report formatting
 //! are PURE (take probed inputs). `run` gathers thin env/fs probes.
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -51,7 +51,7 @@ impl DoctorReport {
 
 /// PURE: render the report as human-readable text.
 pub fn format_report(report: &DoctorReport) -> String {
-    let mut out = String::from("waynote doctor\n");
+    let mut out = String::from("ezstickynotes doctor\n");
     for c in &report.checks {
         out.push_str(&format!("[{}] {} — {}\n", c.status.glyph(), c.name, c.detail));
         if !c.hint.is_empty() {
@@ -82,7 +82,7 @@ pub fn check_wayland(wayland_display: Option<&str>, xdg_session_type: Option<&st
             "Wayland / layer-shell",
             CheckStatus::Fail,
             "no WAYLAND_DISPLAY (not a Wayland session?)",
-            "Waynote needs a wlr-layer-shell Wayland compositor (Hyprland, Sway, …). Not supported on X11/GNOME.",
+            "EZstickynotes needs a wlr-layer-shell Wayland compositor (Hyprland, Sway, …). Not supported on X11/GNOME.",
         )
     }
 }
@@ -137,7 +137,7 @@ pub fn check_systemd_user(has_user_bus: bool) -> Check {
             "systemd user session",
             CheckStatus::Warn,
             "no systemd user session detected",
-            "Autostart via `waynote autostart on` needs a systemd user session; otherwise use your WM's exec-once.",
+            "Autostart via `ezstickynotes autostart on` needs a systemd user session; otherwise use your WM's exec-once.",
         )
     }
 }
@@ -179,7 +179,7 @@ fn dir_writable(dir: &std::path::Path) -> bool {
     if std::fs::create_dir_all(dir).is_err() {
         return false;
     }
-    let probe = dir.join(".waynote-doctor-probe");
+    let probe = dir.join(".ezstickynotes-doctor-probe");
     let ok = std::fs::write(&probe, b"").is_ok();
     let _ = std::fs::remove_file(&probe);
     ok
@@ -188,7 +188,7 @@ fn dir_writable(dir: &std::path::Path) -> bool {
 /// Thin probe: is a StatusNotifierWatcher registered on the session bus?
 /// Non-fatal on any error — returns false (WARN). If `gdbus` is absent the
 /// check degrades to WARN; gdbus ships with glib so it is effectively always
-/// present on any desktop where Waynote can run.
+/// present on any desktop where EZstickynotes can run.
 fn sni_watcher_present() -> bool {
     std::process::Command::new("gdbus")
         .args([

@@ -19,14 +19,14 @@
 //!
 //! ```text
 //! # ~/.config/hypr/hyprland.conf
-//! bind = SUPER, N, exec, gapplication action dev.mryll.waynote new-note
-//! bind = SUPER SHIFT, H, exec, gapplication action dev.mryll.waynote hide-all
-//! bind = SUPER SHIFT, S, exec, gapplication action dev.mryll.waynote show-all
+//! bind = SUPER, N, exec, gapplication action io.github.nimbus-shikhar.ezstickynotes new-note
+//! bind = SUPER SHIFT, H, exec, gapplication action io.github.nimbus-shikhar.ezstickynotes hide-all
+//! bind = SUPER SHIFT, S, exec, gapplication action io.github.nimbus-shikhar.ezstickynotes show-all
 //! ```
 //!
 //! Or via gdbus:
 //! ```text
-//! gdbus call --session -d dev.mryll.waynote -o /dev/mryll/waynote \
+//! gdbus call --session -d io.github.nimbus-shikhar.ezstickynotes -o /io/github/nimbus_shikhar/ezstickynotes \
 //!   -m org.freedesktop.Application.ActivateAction new-note [] {}
 //! ```
 
@@ -172,7 +172,7 @@ fn add_delete(app: &gtk::Application, ctrl: Rc<RefCell<Controller>>) {
     action.connect_activate(move |_, param| {
         let Some(id) = extract_string(param) else { return };
         if let Err(e) = Controller::delete_to_trash(&ctrl, &id) {
-            eprintln!("[waynote] delete action: trash failed for {id}: {e}");
+            eprintln!("[ezstickynotes] delete action: trash failed for {id}: {e}");
         }
     });
     app.add_action(&action);
@@ -186,7 +186,7 @@ fn register_set_color(app: &gtk::Application, ctrl: &Rc<RefCell<Controller>>) {
     action.connect_activate(move |_, param| {
         let Some(raw) = extract_string(param) else { return };
         let Some((id, color)) = split_id_color(&raw) else {
-            eprintln!("[waynote] set-color: invalid param {raw:?} — expected \"<id>:<color>\"");
+            eprintln!("[ezstickynotes] set-color: invalid param {raw:?} — expected \"<id>:<color>\"");
             return;
         };
         Controller::set_color(&ctrl, &id.to_string(), color);
@@ -232,7 +232,7 @@ fn register_move_to_monitor(app: &gtk::Application, ctrl: &Rc<RefCell<Controller
     action.connect_activate(move |_, param| {
         let Some(raw) = extract_string(param) else { return };
         let Some((id, target)) = split_id_color(&raw) else {
-            eprintln!("[waynote] move-to-monitor: invalid param {raw:?} — expected \"<id>:<target>\"");
+            eprintln!("[ezstickynotes] move-to-monitor: invalid param {raw:?} — expected \"<id>:<target>\"");
             return;
         };
         Controller::move_to_monitor_named(&ctrl, &id.to_string(), target);

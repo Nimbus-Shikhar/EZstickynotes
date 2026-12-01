@@ -58,7 +58,7 @@ pub fn action_name(cmd: TrayCommand) -> Option<&'static str> {
 /// The ksni tray item. Holds the `Sender` plus a startup snapshot of monitors
 /// (`(index, label)`) for the "Send all to monitor" submenu — both `Send`. Never
 /// touches the `!Send` Controller or any GTK type.
-struct WaynoteTray {
+struct EZstickynotesTray {
     tx: Sender<TrayCommand>,
     monitors: Vec<(usize, String)>,
     /// Shared with the Controller: the live "confirm before delete" flag, read here
@@ -69,20 +69,20 @@ struct WaynoteTray {
     has_notes: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 
-impl ksni::Tray for WaynoteTray {
+impl ksni::Tray for EZstickynotesTray {
     fn id(&self) -> String {
-        "dev.mryll.waynote".into()
+        "io.github.nimbus-shikhar.ezstickynotes".into()
     }
 
     fn icon_name(&self) -> String {
-        // The user-asset installer (Task 6) ships `waynote` into the hicolor
+        // The user-asset installer (Task 6) ships `ezstickynotes` into the hicolor
         // theme. Fall back to a generic freedesktop icon so the tray shows a
         // symbol even before user assets are installed.
-        "waynote".into()
+        "ezstickynotes".into()
     }
 
     fn title(&self) -> String {
-        "Waynote".into()
+        "EZstickynotes".into()
     }
 
     fn activate(&mut self, _x: i32, _y: i32) {
@@ -92,7 +92,7 @@ impl ksni::Tray for WaynoteTray {
     fn menu(&self) -> Vec<ksni::MenuItem<Self>> {
         use ksni::menu::{MenuItem, StandardItem, SubMenu};
         let send = |cmd: TrayCommand| {
-            move |t: &mut WaynoteTray| {
+            move |t: &mut EZstickynotesTray| {
                 let _ = t.tx.send(cmd);
             }
         };
@@ -163,7 +163,7 @@ impl ksni::Tray for WaynoteTray {
                     "checkbox-symbolic"
                 }
                 .into(),
-                activate: Box::new(|t: &mut WaynoteTray| {
+                activate: Box::new(|t: &mut EZstickynotesTray| {
                     let next = !t.confirm_delete.load(std::sync::atomic::Ordering::Relaxed);
                     t.confirm_delete.store(next, std::sync::atomic::Ordering::Relaxed);
                     let _ = t.tx.send(TrayCommand::SetAskBeforeDelete(next));
@@ -181,7 +181,7 @@ impl ksni::Tray for WaynoteTray {
 
 /// Keep the tray service alive. Dropped when the app exits.
 pub struct TrayHandle {
-    handle: ksni::blocking::Handle<WaynoteTray>,
+    handle: ksni::blocking::Handle<EZstickynotesTray>,
 }
 
 impl TrayHandle {
@@ -218,12 +218,12 @@ pub fn start_tray(
     let has_notes = ctrl.borrow().has_notes.clone();
 
     // Spawn ksni on its own thread. Returns Err if no SNI watcher is available.
-    let tray_item = WaynoteTray { tx, monitors, confirm_delete, has_notes };
+    let tray_item = EZstickynotesTray { tx, monitors, confirm_delete, has_notes };
     let handle = match tray_item.spawn() {
         Ok(h) => h,
         Err(e) => {
             eprintln!(
-                "[waynote] tray: StatusNotifierItem unavailable ({e}); \
+                "[ezstickynotes] tray: StatusNotifierItem unavailable ({e}); \
                  continuing without a tray (use gapplication / WM keybind)"
             );
             return None;
@@ -275,7 +275,7 @@ mod tests {
     #[test]
     fn activating_the_icon_sends_one_toggle() {
         let (tx, rx) = std::sync::mpsc::channel();
-        let mut tray = WaynoteTray {
+        let mut tray = EZstickynotesTray {
             tx,
             monitors: Vec::new(),
             confirm_delete: Default::default(),

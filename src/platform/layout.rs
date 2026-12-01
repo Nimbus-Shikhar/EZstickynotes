@@ -72,21 +72,21 @@ pub fn load(paths: &Paths) -> Layout {
         Ok(b) => b,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Layout::default(),
         Err(e) => {
-            eprintln!("waynote: failed to read layout file {}: {}", path.display(), e);
+            eprintln!("ezstickynotes: failed to read layout file {}: {}", path.display(), e);
             return Layout::default();
         }
     };
     let text = match std::str::from_utf8(&bytes) {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("waynote: layout file is not valid UTF-8: {}", e);
+            eprintln!("ezstickynotes: layout file is not valid UTF-8: {}", e);
             return Layout::default();
         }
     };
     match toml::from_str::<LayoutFile>(text) {
         Ok(lf) => Layout { inner: lf },
         Err(e) => {
-            eprintln!("waynote: layout file is corrupt ({}); starting fresh", e);
+            eprintln!("ezstickynotes: layout file is corrupt ({}); starting fresh", e);
             Layout::default()
         }
     }
@@ -218,7 +218,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let paths = make_paths(dir.path().to_str().unwrap());
 
-        // Exactly the shape older Waynote versions wrote: a geometry table and
+        // Exactly the shape older EZstickynotes versions wrote: a geometry table and
         // no `collapsed` key anywhere.
         let path = paths.layout_file();
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();

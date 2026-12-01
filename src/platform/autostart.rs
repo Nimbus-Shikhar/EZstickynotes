@@ -31,7 +31,7 @@ pub fn viability(env: AutostartEnv) -> AutostartViability {
 pub fn unit_file_contents(exec_path: &str) -> String {
     format!(
         "[Unit]\n\
-         Description=Waynote — Wayland sticky notes\n\
+         Description=EZstickynotes — Wayland sticky notes\n\
          PartOf=graphical-session.target\n\
          After=graphical-session.target\n\
          \n\
@@ -52,31 +52,31 @@ A systemd user-unit autostart is not viable in this session.\n\
 Use your compositor's autostart instead:\n\
 \n\
   Hyprland (~/.config/hypr/hyprland.conf):\n\
-    exec-once = waynote\n\
+    exec-once = ezstickynotes\n\
 \n\
   Sway (~/.config/sway/config):\n\
-    exec waynote\n"
+    exec ezstickynotes\n"
         .to_string()
 }
 
-/// Thin (system): `systemctl --user enable --now waynote.service`.
+/// Thin (system): `systemctl --user enable --now ezstickynotes.service`.
 pub fn enable() -> std::io::Result<std::process::ExitStatus> {
     std::process::Command::new("systemctl")
-        .args(["--user", "enable", "--now", "waynote.service"])
+        .args(["--user", "enable", "--now", "ezstickynotes.service"])
         .status()
 }
 
-/// Thin (system): `systemctl --user disable --now waynote.service`.
+/// Thin (system): `systemctl --user disable --now ezstickynotes.service`.
 pub fn disable() -> std::io::Result<std::process::ExitStatus> {
     std::process::Command::new("systemctl")
-        .args(["--user", "disable", "--now", "waynote.service"])
+        .args(["--user", "disable", "--now", "ezstickynotes.service"])
         .status()
 }
 
-/// Thin (system): `systemctl --user is-enabled waynote.service`.
+/// Thin (system): `systemctl --user is-enabled ezstickynotes.service`.
 pub fn status() -> std::io::Result<std::process::Output> {
     std::process::Command::new("systemctl")
-        .args(["--user", "is-enabled", "waynote.service"])
+        .args(["--user", "is-enabled", "ezstickynotes.service"])
         .output()
 }
 
@@ -116,11 +116,11 @@ mod tests {
 
     #[test]
     fn unit_file_has_graphical_session_wiring_and_exec_path() {
-        let unit = unit_file_contents("/usr/bin/waynote");
+        let unit = unit_file_contents("/usr/bin/ezstickynotes");
         assert!(unit.contains("PartOf=graphical-session.target"));
         assert!(unit.contains("After=graphical-session.target"));
         assert!(unit.contains("WantedBy=graphical-session.target"));
-        assert!(unit.contains("ExecStart=/usr/bin/waynote"));
+        assert!(unit.contains("ExecStart=/usr/bin/ezstickynotes"));
     }
 
     #[test]

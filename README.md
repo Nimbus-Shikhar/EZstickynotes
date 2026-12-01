@@ -1,10 +1,12 @@
 <p align="center">
-  <img src="assets/waynote.svg" alt="Waynote" width="96">
+  <img src="assets/ezstickynotes.svg" alt="EZstickynotes" width="96">
 </p>
 
-<h1 align="center">Waynote</h1>
+<h1 align="center">EZstickynotes</h1>
 
 <p align="center"><strong>Wayland-native, markdown-based desktop sticky notes for Linux.</strong></p>
+
+> Forked from [mryll/waynote](https://github.com/mryll/waynote) (MIT). EZstickynotes is a feature fork; upstream fixes flow back via PRs when generic.
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
@@ -13,25 +15,25 @@
 </p>
 
 <p align="center">
-  <img src="docs/hero.png" alt="Waynote sticky notes on a Wayland desktop — seven paper colours showing markdown headings, nested and numbered lists, task checkboxes with strikethrough, a fenced code block, a blockquote, a link, and a locked note" width="100%">
+  <img src="docs/hero.png" alt="EZstickynotes sticky notes on a Wayland desktop — seven paper colours showing markdown headings, nested and numbered lists, task checkboxes with strikethrough, a fenced code block, a blockquote, a link, and a locked note" width="100%">
 </p>
 
-Waynote keeps quick, glanceable notes on the desktop layer of your tiling
+EZstickynotes keeps quick, glanceable notes on the desktop layer of your tiling
 compositor. Notes are plain `.md` files — hackable, version-controllable, and
 friendly to Obsidian and AI agents: edit a note from any editor and it refreshes
 live on screen.
 
 > [!NOTE]
-> **Waynote is v0.1.9 — in development.** The planned feature set works, and
+> **EZstickynotes is v0.1.9 — in development.** The planned feature set works, and
 > the interactive paths (drag/resize, click-to-edit, roll-up, checkboxes, image
 > paste, tray) are exercised on real desktops — but still expect the occasional
-> rough edge. [Issues](https://github.com/mryll/waynote/issues) and feedback are
+> rough edge. [Issues](https://github.com/Nimbus-Shikhar/EZstickynotes/issues) and feedback are
 > welcome.
 
-## Why Waynote
+## Why EZstickynotes
 
 Existing sticky-note apps target X11 desktop environments, hide your notes in a
-private database, and don't speak markdown. Waynote is built for Wayland power
+private database, and don't speak markdown. EZstickynotes is built for Wayland power
 users instead:
 
 - **Lives on the desktop layer** via `wlr-layer-shell` — send notes behind your
@@ -51,11 +53,11 @@ users instead:
 
 ## Compatibility
 
-Waynote needs a compositor that implements `wlr-layer-shell`.
+EZstickynotes needs a compositor that implements `wlr-layer-shell`.
 
 - ✅ **Verified:** Hyprland (current), Sway (last checked at 0.1.0).
 - 🟡 **Expected to work, not yet verified:** river, Wayfire, niri, KDE/KWin,
-  COSMIC. They implement `wlr-layer-shell`, so Waynote should run — but nobody
+  COSMIC. They implement `wlr-layer-shell`, so EZstickynotes should run — but nobody
   has tested it there. Reports are very welcome, good or bad.
 - ❌ **Not supported:** GNOME/Mutter (no layer-shell), X11, macOS, Windows.
 
@@ -66,11 +68,11 @@ Waynote needs a compositor that implements `wlr-layer-shell`.
 The quickest path on Arch and derivatives — two packages are available, pick one:
 
 ```sh
-yay -S waynote-bin   # prebuilt binary, no compilation
-yay -S waynote       # builds from source
+yay -S ezstickynotes-bin   # prebuilt binary, no compilation
+yay -S ezstickynotes       # builds from source
 ```
 
-Either one installs the `waynote` binary, a desktop entry, the tray icon, and a
+Either one installs the `ezstickynotes` binary, a desktop entry, the tray icon, and a
 (disabled) `systemd` user unit, and pulls in the `gtk4` and `gtk4-layer-shell`
 runtime dependencies automatically. Nothing else to do — skip to
 [Running the app](#running-the-app).
@@ -81,30 +83,30 @@ The repo ships a Nix flake. It builds the binary and installs the desktop
 entry, the tray icon, and the systemd user unit:
 
 ```sh
-nix run github:mryll/waynote        # run without installing
-nix profile install github:mryll/waynote
+nix run github:mryll/ezstickynotes        # run without installing
+nix profile install github:mryll/ezstickynotes
 nix develop                         # dev shell with cargo, clippy, rust-analyzer
 ```
 
-Do **not** run `waynote install-user-assets` on a Nix install: it writes the
+Do **not** run `ezstickynotes install-user-assets` on a Nix install: it writes the
 wrapped store binary into the generated unit, which bypasses the GTK wrapper
 and breaks after garbage collection. Do **not** use
-`systemctl --user enable waynote.service` either — systemd can resolve the
+`systemctl --user enable ezstickynotes.service` either — systemd can resolve the
 profile link to a versioned store path. Instead, link the packaged unit
 through the stable profile path:
 
 ```sh
 user_units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 mkdir -p "$user_units/graphical-session.target.wants"
-ln -sfn "$HOME/.nix-profile/share/systemd/user/waynote.service" \
-  "$user_units/waynote.service"
-ln -sfn ../waynote.service \
-  "$user_units/graphical-session.target.wants/waynote.service"
+ln -sfn "$HOME/.nix-profile/share/systemd/user/ezstickynotes.service" \
+  "$user_units/ezstickynotes.service"
+ln -sfn ../ezstickynotes.service \
+  "$user_units/graphical-session.target.wants/ezstickynotes.service"
 systemctl --user daemon-reload
-systemctl --user start waynote.service
+systemctl --user start ezstickynotes.service
 ```
 
-Run `systemctl --user daemon-reload` after upgrading Waynote.
+Run `systemctl --user daemon-reload` after upgrading EZstickynotes.
 
 ### From source
 
@@ -120,10 +122,10 @@ Then build, and install the desktop entry, tray icon, and systemd unit into your
 home directory:
 
 ```sh
-git clone https://github.com/mryll/waynote.git
-cd waynote
+git clone https://github.com/Nimbus-Shikhar/EZstickynotes.git
+cd ezstickynotes
 cargo build --release
-./target/release/waynote install-user-assets   # desktop entry, tray icon, systemd unit
+./target/release/ezstickynotes install-user-assets   # desktop entry, tray icon, systemd unit
 ```
 
 ## Usage
@@ -131,25 +133,25 @@ cargo build --release
 ### Running the app
 
 ```sh
-waynote          # or, from a source checkout: cargo run
+ezstickynotes          # or, from a source checkout: cargo run
 ```
 
-Loads notes from `$XDG_DATA_HOME/waynote/notes/` (typically
-`~/.local/share/waynote/notes/`). Notes are plain `.md` files — drop any
+Loads notes from `$XDG_DATA_HOME/ezstickynotes/notes/` (typically
+`~/.local/share/ezstickynotes/notes/`). Notes are plain `.md` files — drop any
 conforming markdown file in that directory and it appears on the desktop within
 seconds.
 
 ### Subcommands
 
 ```sh
-waynote                             # run the app
-waynote new [<monitor>]             # create a new note (optionally on a monitor, e.g. DP-2)
-waynote new -c <text> [<monitor>]   # create a note with that text (`-c -` reads stdin)
-waynote show-all | hide-all | toggle  # show / hide all notes (forwards to the app)
-waynote doctor                      # run diagnostics (D-Bus, SNI tray, paths)
-waynote install-user-assets         # install icon, .desktop, and systemd unit
-waynote autostart on|off|status     # toggle the systemd user autostart
-waynote --render-demo               # open the markdown render demo window (dev)
+ezstickynotes                             # run the app
+ezstickynotes new [<monitor>]             # create a new note (optionally on a monitor, e.g. DP-2)
+ezstickynotes new -c <text> [<monitor>]   # create a note with that text (`-c -` reads stdin)
+ezstickynotes show-all | hide-all | toggle  # show / hide all notes (forwards to the app)
+ezstickynotes doctor                      # run diagnostics (D-Bus, SNI tray, paths)
+ezstickynotes install-user-assets         # install icon, .desktop, and systemd unit
+ezstickynotes autostart on|off|status     # toggle the systemd user autostart
+ezstickynotes --render-demo               # open the markdown render demo window (dev)
 ```
 
 ### Working with a note
@@ -177,19 +179,19 @@ bind them in your compositor — the same idea on any `wlr-layer-shell` WM.
 Hyprland (`~/.config/hypr/hyprland.conf`):
 
 ```ini
-bind = SUPER, N, exec, waynote new
-bind = SUPER SHIFT, H, exec, waynote hide-all
-bind = SUPER SHIFT, S, exec, waynote show-all
-bind = SUPER SHIFT, T, exec, waynote toggle      # hide all, or show all if any are hidden
+bind = SUPER, N, exec, ezstickynotes new
+bind = SUPER SHIFT, H, exec, ezstickynotes hide-all
+bind = SUPER SHIFT, S, exec, ezstickynotes show-all
+bind = SUPER SHIFT, T, exec, ezstickynotes toggle      # hide all, or show all if any are hidden
 ```
 
 Sway (`~/.config/sway/config`):
 
 ```
-bindsym $mod+n exec waynote new
-bindsym $mod+Shift+h exec waynote hide-all
-bindsym $mod+Shift+s exec waynote show-all
-bindsym $mod+Shift+t exec waynote toggle
+bindsym $mod+n exec ezstickynotes new
+bindsym $mod+Shift+h exec ezstickynotes hide-all
+bindsym $mod+Shift+s exec ezstickynotes show-all
+bindsym $mod+Shift+t exec ezstickynotes toggle
 ```
 
 > [!TIP]
@@ -199,27 +201,27 @@ bindsym $mod+Shift+t exec waynote toggle
 >
 > ```ini
 > # Hyprland
-> bind = SUPER, N, exec, waynote new "$(hyprctl activeworkspace -j | jq -r .monitor)"
+> bind = SUPER, N, exec, ezstickynotes new "$(hyprctl activeworkspace -j | jq -r .monitor)"
 > ```
 > ```
 > # Sway
-> bindsym $mod+n exec waynote new "$(swaymsg -t get_workspaces | jq -r '.[]|select(.focused).output')"
+> bindsym $mod+n exec ezstickynotes new "$(swaymsg -t get_workspaces | jq -r '.[]|select(.focused).output')"
 > ```
 
 Any other action — `arrange`, or per-note ones like `set-color`, `toggle-lock`,
 `move-to-monitor` — is available over D-Bus:
 
 ```sh
-gapplication action dev.mryll.waynote arrange
+gapplication action io.github.nimbus-shikhar.ezstickynotes arrange
 ```
 
 ## How it works
 
-Waynote opens one layer-shell surface per **(monitor × layer)** —
+EZstickynotes opens one layer-shell surface per **(monitor × layer)** —
 `front = Layer::Top`, `desktop = Layer::Bottom` — each hosting a stationary
 canvas. Desktop notes sit on `Bottom`, not `Background`: wallpaper daemons
 live on `Background`, and the protocol leaves the order within one layer
-undefined, so a wallpaper mapped after Waynote used to hide the notes. The Wayland input region is limited to the note rectangles, so the rest
+undefined, so a wallpaper mapped after EZstickynotes used to hide the notes. The Wayland input region is limited to the note rectangles, so the rest
 of the surface stays click-through. Notes are data models: moving a note across
 monitors or layers recreates its view in the target surface rather than
 reparenting widgets, which avoids ghost frames.
@@ -249,7 +251,7 @@ keeping domain logic unit-testable without a display.
 
 ## Status
 
-Waynote 0.1.9 is in development. What works today: notes on the Wayland desktop with faithful
+EZstickynotes 0.1.9 is in development. What works today: notes on the Wayland desktop with faithful
 markdown rendering, persistence with live file-watching and conflict copies,
 per-note colour / lock / layer / pin / move-to-monitor controls, roll-up to the
 header bar, a system-tray item, image paste, and autostart.
@@ -263,7 +265,7 @@ distro packaging beyond the AUR.
 
 ## Documentation
 
-- [Design](docs/specs/2026-06-24-waynote-design.md) — product behavior,
+- [Design](docs/specs/2026-06-24-ezstickynotes-design.md) — product behavior,
   persistence model, architecture, and scope
 - [Repaint contract](docs/notes/repaint-contract.md) — the validated redraw and
   input-region sequence, and its caveats
