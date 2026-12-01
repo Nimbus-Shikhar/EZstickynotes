@@ -101,8 +101,11 @@ Both ports exist as source skeletons that have **never been executed**:
   for the full build-and-test handover.
 - **macOS**: `frontends/macos/` — SwiftUI frontend over the Rust core via the
   C FFI (`crates/ezstickynotes-ffi/`). Build steps in
-  `frontends/macos/BRIDGE.md`; CI compiles both crates on every push.
-  Runtime behavior unverified — see the on-device checklist there.
+  `frontends/macos/BRIDGE.md`; CI compiles both crates on PRs and manual
+  dispatch only — GitHub's free macOS hosted runners are frequently
+  capacity-starved (jobs cancelled in queue without allocation), so a red
+  macOS badge can be infrastructure, not code. Runtime behavior unverified
+  — see the on-device checklist there.
 - ❌ **Not supported:** GNOME/Mutter (no layer-shell), X11, macOS, Windows.
 
 ## Install

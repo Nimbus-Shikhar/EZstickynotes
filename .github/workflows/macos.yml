@@ -1,8 +1,12 @@
 name: macos
 
+# macOS hosted runners are heavily capacity-constrained on GitHub's free
+# tier: queued arm64 and Intel jobs were repeatedly cancelled after ~15 min
+# without ever receiving a runner ("not acquired by Runner of type hosted
+# even after multiple attempts"), while windows-latest allocates in seconds.
+# Therefore this check runs on demand and on PRs, NOT on every push.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
   pull_request:
 
 jobs:
