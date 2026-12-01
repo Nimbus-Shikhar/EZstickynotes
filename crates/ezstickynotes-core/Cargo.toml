@@ -1,0 +1,21 @@
+[package]
+name = "ezstickynotes-core"
+description = "Data model for EZstickynotes: markdown sticky notes, todos, reminders"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+authors = ["Shikhar Bhatia"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+time = { version = "0.3", features = [
+    "serde",
+    "formatting",
+    "parsing",
+    "local-offset",
+    "macros",
+] }
+thiserror = "1"
+ulid = "1"
