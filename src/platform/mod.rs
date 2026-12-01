@@ -1,4 +1,5 @@
 pub mod geometry;
+pub mod shell;
 pub mod monitors;
 pub mod surfaces;
 pub mod input_region;

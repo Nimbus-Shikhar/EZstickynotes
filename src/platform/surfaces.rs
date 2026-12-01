@@ -35,6 +35,59 @@ pub struct Surf {
     pub input_region: Rc<RefCell<gtk::cairo::Region>>,
 }
 
+impl Surf {
+    /// Build one layer-shell surface on `monitor` in `layer`. The caller packs
+    /// its widget tree into `window` (or `fixed`).
+    pub fn build(
+        app: &Application,
+        monitor: usize,
+        layer: SurfaceLayer,
+        namespace: &str,
+    ) -> Surf {
+        let window = ApplicationWindow::builder().application(app).build();
+        window.init_layer_shell();
+        if let Some(mon) = crate::platform::monitors::list(
+            &gdk::Display::default().expect("no GDK display"),
+        )
+        .get(monitor)
+        .cloned()
+        {
+            window.set_monitor(Some(&mon));
+        }
+        window.set_layer(layer.to_layer());
+        window.set_namespace(Some(namespace));
+        window.set_keyboard_mode(KeyboardMode::None);
+        // Keep the latest region across unmap/remap and surface recreation.
+        // An empty initial region makes startup click-through; subsequent maps
+        // must restore the notes rather than clear their input.
+        let input_region = Rc::new(RefCell::new(gtk::cairo::Region::create()));
+        let mapped_region = input_region.clone();
+        window.connect_map(move |w| {
+            if let Some(surface) = w.surface() {
+                surface.set_input_region(Some(&mapped_region.borrow()));
+            }
+        });
+        let fixed = Fixed::new();
+        window.set_child(Some(&fixed));
+        Surf {
+            monitor,
+            layer,
+            window,
+            fixed,
+            input_region,
+        }
+    }
+
+    /// Raise/lower the surface between Desktop (Bottom) and Front (Top).
+    pub fn set_layer(&self, layer: SurfaceLayer) {
+        self.window.set_layer(layer.to_layer());
+    }
+
+    pub fn set_keyboard_mode(&self, mode: KeyboardMode) {
+        self.window.set_keyboard_mode(mode);
+    }
+}
+
 pub struct SurfaceManager {
     surfaces: Vec<Surf>,
 }
