@@ -77,7 +77,9 @@ pub struct NoteMeta {
     #[serde(default)]
     pub tags: Vec<String>,
     /// RFC 3339 timestamps (UTC). When one passes, a desktop notification fires.
-    #[serde(default)]
+    /// Accepts either a bare `remind: "<RFC3339>"` string or a list of them;
+    /// a single reminder round-trips as a bare string.
+    #[serde(default, with = "remind_field")]
     pub remind: Vec<String>,
     #[serde(default = "now_rfc3339")]
     pub created: String,
@@ -181,6 +183,36 @@ pub fn parse_remind(s: &str) -> Option<OffsetDateTime> {
     OffsetDateTime::parse(s.trim(), &Rfc3339).ok()
 }
 
+/// Serde support for `remind`: a bare `remind: "<RFC3339>"` string and a
+/// `remind: ["<RFC3339>", …]` list both deserialize to `Vec<String>`;
+/// a single-element list serializes back as a bare string.
+mod remind_field {
+    pub fn deserialize<'de, D>(d: D) -> Result<Vec<String>, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        use serde::Deserialize as _;
+        #[derive(serde::Deserialize)]
+        #[serde(untagged)]
+        enum OneOrMany {
+            One(String),
+            Many(Vec<String>),
+        }
+        match OneOrMany::deserialize(d)? {
+            OneOrMany::One(s) => Ok(vec![s]),
+            OneOrMany::Many(v) => Ok(v),
+        }
+    }
+
+    pub fn serialize<S: serde::Serializer>(v: &Vec<String>, s: S) -> Result<S::Ok, S::Error> {
+        if v.len() == 1 {
+            s.serialize_str(&v[0])
+        } else {
+            serde::Serialize::serialize(v, s)
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -205,6 +237,27 @@ mod tests {
         assert_eq!(n.body, "just a body\n");
         assert_eq!(n.meta.color, PaperColor::default());
         assert!(!n.meta.id.is_empty());
+    }
+
+    #[test]
+    fn remind_accepts_bare_string_frontmatter() {
+        // `remind: "<RFC3339>"` (bare string) and the list form both parse,
+        // and a single reminder round-trips as a bare string.
+        for form in [
+            "---\nid: test-123\nremind: \"2026-12-05T09:00:00Z\"\n---\nbody\n",
+            "---\nid: test-123\nremind: [\"2026-12-05T09:00:00Z\"]\n---\nbody\n",
+        ] {
+            let n = Note::from_raw(form).unwrap();
+            assert_eq!(n.meta.remind, vec!["2026-12-05T09:00:00Z".to_string()]);
+        }
+        let raw = Note::from_raw("---\nid: test-123\nremind: \"2026-12-05T09:00:00Z\"\n---\nbody\n")
+            .unwrap()
+            .to_raw();
+        assert!(
+            raw.contains("remind: 2026-12-05T09:00:00Z")
+                || raw.contains("remind: \"2026-12-05T09:00:00Z\""),
+            "round-trip keeps the bare-string form: {raw}"
+        );
     }
 
     #[test]
