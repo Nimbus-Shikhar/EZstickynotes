@@ -50,6 +50,31 @@ pub fn is_note_color(color: &str) -> bool {
     NOTE_COLORS.contains(&color)
 }
 
+/// Map ANY color name (GUI palette or the core crate's canonical PaperColor
+/// names — mint/sky/lilac/rose/peach/slate) to the CSS class the renderer
+/// styles. Without this, a note saved by the core crate (e.g. `color: rose`)
+/// matches no `.ezstickynotes-card.<name>` rule and paints with no background.
+pub fn css_class_name(color: &str) -> &'static str {
+    match color {
+        // GUI palette names pass through unchanged.
+        "yellow" => "yellow",
+        "green" => "green",
+        "blue" => "blue",
+        "pink" => "pink",
+        "purple" => "purple",
+        "gray" | "grey" => "gray",
+        "orange" => "orange",
+        // The core crate's canonical PaperColor names map to GUI CSS classes.
+        "mint" => "green",
+        "sky" => "blue",
+        "lilac" => "purple",
+        "rose" => "pink",
+        "peach" => "orange",
+        // Unknown names fall back to the default paper.
+        _ => "yellow",
+    }
+}
+
 /// Return the colour tokens for `color`. Unknown names fall back to yellow.
 pub fn theme(color: &str) -> Theme {
     match color {

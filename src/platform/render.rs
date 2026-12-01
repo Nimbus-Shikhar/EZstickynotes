@@ -704,7 +704,7 @@ pub fn render_note(
     let text_view = render_view(doc, opts, on_toggle);
     let card = gtk::Box::new(Orientation::Vertical, 0);
     card.add_css_class("ezstickynotes-card");
-    card.add_css_class(&opts.color);
+    card.add_css_class(crate::core::theme::css_class_name(&opts.color));
     card.append(&text_view);
     card
 }
@@ -1249,7 +1249,7 @@ impl NoteView {
 
         let outer = gtk::Box::new(Orientation::Vertical, 0);
         outer.add_css_class("ezstickynotes-card");
-        outer.add_css_class(color);
+        outer.add_css_class(crate::core::theme::css_class_name(color));
         outer.append(&indicator);
         outer.append(&stack);
 
@@ -2003,7 +2003,9 @@ impl NoteChrome {
 
         let column = gtk::Box::new(Orientation::Vertical, 0);
         column.add_css_class("ezstickynotes-card");
-        column.add_css_class(&note_view.borrow().state.borrow().color);
+        column.add_css_class(crate::core::theme::css_class_name(
+            &note_view.borrow().state.borrow().color,
+        ));
         column.append(&header);
         column.append(&content);
 
@@ -2213,8 +2215,10 @@ impl NoteChrome {
     /// the content's theme. `old` is the colour currently applied.
     // Controller recolour path, wired Plan 5 Task 10's UI
     pub fn set_color(&self, old: &str, new: &str) {
-        self.column.remove_css_class(old);
-        self.column.add_css_class(new);
+        self.column
+            .remove_css_class(crate::core::theme::css_class_name(old));
+        self.column
+            .add_css_class(crate::core::theme::css_class_name(new));
         NoteView::set_color_and_rerender(&self.note_view, new);
     }
 
