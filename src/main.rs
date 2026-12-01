@@ -91,6 +91,16 @@ fn build_ui(app: &Application) {
         None
     };
     ctrl.borrow_mut().tray_handle = tray_handle;
+
+    // Reminder scheduler: single 60 s poller; fires are persisted BEFORE the
+    // notification is sent, so overdue reminders never re-announce after a
+    // restart. Non-fatal if the desktop portal is unavailable.
+    if let Some(handle) = app::reminder_service::start_default() {
+        handle.set_on_activate(|_note_id| {
+            // Clicking a notification does not yet raise the note; the
+            // activation bridge lands with the M4 editor integration.
+        });
+    }
 }
 
 // ── CLI enum + pure parser ─────────────────────────────────────────────────────

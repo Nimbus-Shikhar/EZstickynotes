@@ -4,6 +4,8 @@ pub mod controller;
 pub mod edit_session;
 pub mod monitor_resolve;
 pub mod note_entry;
+pub mod paste_executor;
 pub mod presenter;
 pub mod reconcile_apply;
+pub mod reminder_service;
 pub mod tray;
