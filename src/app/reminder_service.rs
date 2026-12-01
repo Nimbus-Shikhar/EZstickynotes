@@ -116,6 +116,30 @@ impl ReminderNotifier for DesktopNotifier {
     }
 }
 
+/// The bundled two-tone chime, played on fire. Written once to the cache dir
+/// and handed to whatever player is available (paplay / pw-play / aplay);
+/// a silent desktop (no audio server, no player) just skips it.
+const NOTIFICATION_SOUND: &[u8] = include_bytes!("../../assets/sounds/notification.wav");
+
+/// Best-effort chime on a detached thread: audio failures must never delay or
+/// break the notification itself.
+fn play_notification_sound() {
+    std::thread::spawn(|| {
+        let path = std::env::temp_dir().join("ezstickynotes-notification.wav");
+        if let Err(e) = std::fs::write(&path, NOTIFICATION_SOUND) {
+            eprintln!("[ezstickynotes] reminders: sound cache write failed: {e}");
+            return;
+        }
+        for player in ["paplay", "pw-play", "aplay"] {
+            match std::process::Command::new(player).arg(&path).output() {
+                Ok(o) if o.status.success() => return,
+                Ok(_) => continue, // player exists but failed (no audio server)
+                Err(_) => continue, // player not installed
+            }
+        }
+    });
+}
+
 /// Show one desktop notification, optionally with a "default" (Open) action
 /// wired to `on_activate(note_id)`.
 fn show_notification(
@@ -265,6 +289,7 @@ impl ReminderService {
         if let Err(e) = self.notifier.notify_reminder(&summary, &body, note_id, &self.on_activate) {
             eprintln!("[ezstickynotes] reminders: notification failed: {e}");
         }
+        play_notification_sound();
     }
 
     /// UTC now — matches the core's `now_rfc3339` bookkeeping, and reminders
