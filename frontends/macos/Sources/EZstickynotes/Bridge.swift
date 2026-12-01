@@ -83,14 +83,15 @@ enum Ezsn {
         return String(cString: ptr)
     }
 
-    /// Copy Swift strings into NUL-terminated buffers for one FFI call.
-    private static func withCStrings(
+    /// Copy Swift strings into NUL-terminated buffers for one FFI call,
+    /// forwarding the closure's return value to the caller.
+    private static func withCStrings<T>(
         _ values: [String?],
-        _ body: ([UnsafePointer<CChar>?]) -> Void
-    ) {
+        _ body: ([UnsafePointer<CChar>?]) throws -> T
+    ) rethrows -> T {
         let buffers: [UnsafeMutablePointer<CChar>?] = values.map { $0.flatMap(strdup) }
         defer { for b in buffers { free(b) } }
-        body(buffers.map { $0.map { UnsafePointer($0) } })
+        return try body(buffers.map { $0.map { UnsafePointer($0) } })
     }
 
     private static func decode<T: Decodable>(_ type: T.Type, from json: String) -> T? {
