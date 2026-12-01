@@ -84,10 +84,25 @@ EZstickynotes is a fork of [mryll/waynote](https://github.com/mryll/waynote)
 ## Fedora build dependencies (from source)
 
 ```sh
-sudo dnf install -y git pkgconf gtk4-devel gtk4-layer-shell-devel rust cargo
+sudo dnf install -y git pkgconf gtk4-devel gtk4-layer-shell-devel
 cargo install --path .           # binary -> ~/.cargo/bin
 ~/.cargo/bin/ezstickynotes install-user-assets   # desktop entry + icon + systemd unit
 ```
+
+### Windows / macOS — ⚠️ UNTESTED SKELETONS
+
+Both ports exist as source skeletons that have **never been executed**:
+
+- **Windows**: `crates/ezstickynotes-shell-win32/` — win32 shell operations
+  (topmost frameless HWNDs, click-through, monitor enumeration) + WinRT toast
+  notifications + registry autostart. Type-checked with MSVC on every push;
+  runtime behavior unverified. Build on a Windows machine:
+  `cargo build -p ezstickynotes-shell-win32`. See `docs/windows_handover.md`
+  for the full build-and-test handover.
+- **macOS**: `frontends/macos/` — SwiftUI frontend over the Rust core via the
+  C FFI (`crates/ezstickynotes-ffi/`). Build steps in
+  `frontends/macos/BRIDGE.md`; CI compiles both crates on every push.
+  Runtime behavior unverified — see the on-device checklist there.
 - ❌ **Not supported:** GNOME/Mutter (no layer-shell), X11, macOS, Windows.
 
 ## Install

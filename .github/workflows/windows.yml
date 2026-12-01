@@ -1,0 +1,19 @@
+name: windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  win32-shell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Type-check the win32 shell crate (MSVC)
+        run: cargo check -p ezstickynotes-shell-win32 --all-targets
+      - name: Host-safe unit tests
+        run: cargo test -p ezstickynotes-shell-win32
+      - name: Build check for the GTK frontend (needs GTK; informational only)
+        run: echo "The GTK frontend is not built on Windows CI (needs gtk4 devel). The win32 shell crate above is the port's build gate."
