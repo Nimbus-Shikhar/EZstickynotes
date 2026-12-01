@@ -59,6 +59,35 @@ EZstickynotes needs a compositor that implements `wlr-layer-shell`.
 - 🟡 **Expected to work, not yet verified:** river, Wayfire, niri, KDE/KWin,
   COSMIC. They implement `wlr-layer-shell`, so EZstickynotes should run — but nobody
   has tested it there. Reports are very welcome, good or bad.
+
+## What this fork adds
+
+EZstickynotes is a fork of [mryll/waynote](https://github.com/mryll/waynote)
+(MIT). Changes after the fork:
+
+- **Reminder engine** (`crates/ezstickynotes-core`): a new GUI-free core crate
+  with a fire-once scheduler — reminders are set as
+  `remind: <RFC3339 datetime>` in a note's frontmatter, persist across
+  restarts (a fired-state file suppresses re-announcements), and deliver as
+  desktop notifications with a two-tone chime (`paplay`, falling back to
+  `pw-play`/`aplay`).
+- **Smart paste classifier** (`crates/smart-paste`): pasted text is classified
+  (code / markdown / prose / URLs / file paths) and formatted accordingly;
+  `Ctrl+Shift+V` pastes verbatim. Thresholds are tunable and covered by a
+  35-case corpus.
+- **Color-vocabulary fixes**: notes written by either color system (GUI
+  palette names and core-canonical names) always load, and the card always
+  paints its paper color.
+- **D-Bus verbs**: `new-note`, `show-search`, `quick-capture` and friends are
+  callable over D-Bus for keybinds and scripts.
+
+## Fedora build dependencies (from source)
+
+```sh
+sudo dnf install -y git pkgconf gtk4-devel gtk4-layer-shell-devel rust cargo
+cargo install --path .           # binary -> ~/.cargo/bin
+~/.cargo/bin/ezstickynotes install-user-assets   # desktop entry + icon + systemd unit
+```
 - ❌ **Not supported:** GNOME/Mutter (no layer-shell), X11, macOS, Windows.
 
 ## Install
@@ -116,6 +145,12 @@ You'll need a `wlr-layer-shell` compositor (see
 
 ```sh
 sudo pacman -S gtk4 gtk4-layer-shell rust
+```
+
+On Fedora:
+
+```sh
+sudo dnf install -y git rust cargo gtk4-devel gtk4-layer-shell-devel
 ```
 
 Then build, and install the desktop entry, tray icon, and systemd unit into your
