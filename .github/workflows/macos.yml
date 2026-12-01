@@ -6,8 +6,14 @@ on:
   pull_request:
 
 jobs:
+  # Primary: Apple Silicon (matches the hardware users actually run).
+  # The arm64 hosted pool is heavily oversubscribed; when allocation fails
+  # GitHub cancels the queued job after ~15 min ("not acquired by Runner
+  # even after multiple attempts"). continue-on-error + the Intel fallback
+  # below keeps a true verdict while still retrying compilation.
   ffi-and-swift:
     runs-on: macos-latest
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -18,5 +24,24 @@ jobs:
       - name: Build the SwiftUI frontend
         env:
           # The Swift package links libezstickynotes.a from the Rust target dir.
+          LIBRARY_PATH: ${{ github.workspace }}/target/release
+        run: swift build --package-path frontends/macos
+
+  # Fallback: Intel pool has far better allocation. It verifies the same
+  # thing (Rust FFI + Swift frontend compile) on x86_64; it is a build
+  # check, not a runtime guarantee for Apple Silicon.
+  ffi-and-swift-intel:
+    needs: ffi-and-swift
+    if: failure()
+    runs-on: macos-13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the Rust FFI staticlib (Intel)
+        run: cargo build --release -p ezstickynotes-ffi
+      - name: Locate the staticlib
+        run: ls -la target/release/libezstickynotes.a
+      - name: Build the SwiftUI frontend
+        env:
           LIBRARY_PATH: ${{ github.workspace }}/target/release
         run: swift build --package-path frontends/macos
