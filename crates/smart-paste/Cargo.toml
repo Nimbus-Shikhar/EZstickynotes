@@ -1,0 +1,12 @@
+[package]
+name = "smart-paste"
+description = "Clipboard classification for EZstickynotes: decides how pasted content should be inserted"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+authors = ["Shikhar Bhatia"]
+
+[dependencies]
+regex = "1"
+
+[dev-dependencies]
