@@ -44,3 +44,21 @@ Expected: builds clean. The full GTK frontend does NOT build on Windows yet
 
 Anything that panics, fails to link, or opens no window is a FINDING — write
 down the exact error text from the PowerShell output.
+
+## 5. After the smoke tests pass: packaged installers (next milestone)
+
+Current instructions are build-from-source only. Once the Windows smoke test
+(and the macOS one in `frontends/macos/BRIDGE.md`) passes, the follow-up step
+is CI-produced installers so end users never need the Rust toolchain:
+
+- **Windows**: `cargo-wix` (WiX toolset) producing an `.msi`, or NSIS via
+  `cargo-packager`; candidate for `windows.yml` to attach the artifact to
+  GitHub Releases.
+- **macOS**: `cargo-bundle` / a signed, notarized `.dmg` from
+  `Scripts/make-app.sh`; candidate for the `macos.yml` lanes once runner
+  capacity allows (see README note on macOS CI starvation).
+- Prerequisite for either: the note UI frontend on Windows (GTK does not
+  port; see §4) and a validated on-device run of the macOS app.
+
+Until then, "install" on Windows/macOS means: clone + build from source, as
+in §2 above and BRIDGE.md respectively.
