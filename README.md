@@ -92,28 +92,21 @@ cargo install --path .           # binary -> ~/.cargo/bin
 
 ## Install
 
-### Arch Linux (AUR)
+### Arch Linux (AUR) — not yet published
 
-The quickest path on Arch and derivatives — two packages are available, pick one:
+PKGBUILD recipes ship in [`packaging/aur/`](packaging/aur/) (`ezstickynotes`,
+`ezstickynotes-bin`) but have **not yet been pushed to the AUR**, so
+`yay -S ezstickynotes` does not work yet. To publish: create the packages on
+aur.archlinux.org from those directories.
 
-```sh
-yay -S ezstickynotes-bin   # prebuilt binary, no compilation
-yay -S ezstickynotes       # builds from source
-```
+### Nix (flake) — untested
 
-Either one installs the `ezstickynotes` binary, a desktop entry, the tray icon, and a
-(disabled) `systemd` user unit, and pulls in the `gtk4` and `gtk4-layer-shell`
-runtime dependencies automatically. Nothing else to do — skip to
-[Running the app](#running-the-app).
-
-### Nix (flake)
-
-The repo ships a Nix flake. It builds the binary and installs the desktop
-entry, the tray icon, and the systemd user unit:
+The repo ships a Nix flake, so on Nix/NixOS this should work as-is (not yet
+verified on a Nix machine):
 
 ```sh
-nix run github:mryll/ezstickynotes        # run without installing
-nix profile install github:mryll/ezstickynotes
+nix run github:Nimbus-Shikhar/EZstickynotes        # run without installing
+nix profile install github:Nimbus-Shikhar/EZstickynotes
 nix develop                         # dev shell with cargo, clippy, rust-analyzer
 ```
 
