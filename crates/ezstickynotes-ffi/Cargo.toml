@@ -1,0 +1,18 @@
+[package]
+name = "ezstickynotes-ffi"
+description = "Tiny C ABI over ezstickynotes-core + smart-paste for non-Linux frontends (macOS first)"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Shikhar Bhatia"]
+publish = false
+
+[lib]
+# The stable artifact frontends link against: a plain C-callable static lib.
+name = "ezstickynotes"          # -> libezstickynotes.a
+crate-type = ["staticlib"]
+
+[dependencies]
+ezstickynotes-core = { path = "../ezstickynotes-core" }
+smart-paste = { path = "../smart-paste" }
+serde_json = "1"

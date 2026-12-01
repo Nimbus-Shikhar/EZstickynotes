@@ -1,0 +1,43 @@
+[package]
+name = "ezstickynotes-shell-win32"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Windows (win32) shell backend for EZstickynotes: frameless always-on-top note windows, monitor enumeration, tray, toast notifications, autostart"
+publish = false
+
+# NOTE: all third-party dependencies are gated behind `cfg(windows)` (see the
+# [target.'cfg(windows)'.dependencies] section below). On a Linux/macOS host the
+# crate compiles with zero dependencies: only the host-safe mirror types and
+# pure decision logic in `types`, and the pure parts of `notify`, `tray` and
+# `autostart` are built. That keeps `cargo check` / `cargo test` of the whole
+# workspace green on the Linux dev boxes while the win32 code is fully present
+# for `--target x86_64-pc-windows-msvc`.
+
+[dependencies]
+
+[target.'cfg(windows)'.dependencies]
+# Win32 + WinRT projections. The task-mandated baseline features are
+# Win32_Foundation, Win32_UI_WindowsAndMessaging, Win32_Graphics_Gdi; the extra
+# features below are each required by one code path and documented in lib.rs:
+# - Win32_System_LibraryLoader -> GetModuleHandleW (window-class registration)
+# - Win32_UI_Input_KeyboardAndMouse -> SetFocus/SetActiveWindow (focus policy)
+# - Win32_UI_Notifications     -> ToastNotificationManager (WinRT toast)
+# - Data_Xml_Dom               -> XmlDocument (toast payload; WinRT namespace,
+#                                 hence no Win32_ prefix)
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "UI_Notifications",
+    "Data_Xml_Dom",
+] }
+# System tray icon + menu (win32 backend: Shell_NotifyIcon under the hood).
+tray-icon = "0.27"
+# Registry access for the autostart Run key. Chosen over `windows-registry`
+# because its API surface is long-stable (no churn against our pinned windows
+# crate generation) and it rides on windows-sys, so it cannot collide with the
+# `windows` 0.62 bindings used above.
+winreg = "0.56"

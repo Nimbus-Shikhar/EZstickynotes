@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/ezstickynotes-core", "crates/smart-paste"]
+members = ["crates/ezstickynotes-core", "crates/ezstickynotes-ffi", "crates/ezstickynotes-shell-win32", "crates/smart-paste"]
 
 [package]
 name = "ezstickynotes"
