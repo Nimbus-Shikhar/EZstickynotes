@@ -375,6 +375,25 @@ pub fn create_surface(
     unsafe {
         SetLayeredWindowAttributes(hwnd, COLORREF(0), 255, LWA_ALPHA)?;
     }
+    // A Front-layer surface must be born topmost: WS_EX_TOPMOST in the
+    // ex-style alone does not establish topmost z-order on Windows — only
+    // SetWindowPos(HWND_TOPMOST) does. Desktop-layer surfaces stay
+    // non-topmost here; set_layer() retargets them later.
+    if layer == SurfaceLayer::Front {
+        // SAFETY: hwnd is valid (created above); SWP_NOMOVE|SWP_NOSIZE keep
+        // the CreateWindowExW geometry untouched.
+        unsafe {
+            SetWindowPos(
+                hwnd,
+                Some(HWND_TOPMOST),
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+            )?;
+        }
+    }
     Ok(WinSurface::owned(hwnd, monitor, layer))
 }
 
