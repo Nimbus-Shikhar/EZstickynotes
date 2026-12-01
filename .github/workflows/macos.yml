@@ -9,9 +9,12 @@ jobs:
   # Primary: Apple Silicon (matches the hardware users actually run).
   # The arm64 hosted pool is heavily oversubscribed; when allocation fails
   # GitHub cancels the queued job after ~15 min ("not acquired by Runner
-  # even after multiple attempts"). continue-on-error + the Intel fallback
-  # below keeps a true verdict while still retrying compilation.
-  ffi-and-swift:
+  # even after multiple attempts"). continue-on-error is required here so
+  # a starved arm64 job cannot fail the run by itself — the Intel lane
+  # below carries the verdict. (Note: continue-on-error also reports
+  # 'success' to dependents, which is why the fallback-if-failed pattern
+  # does not work for allocation cancellations; lanes must be parallel.)
+  ffi-and-swift-arm64:
     runs-on: macos-latest
     continue-on-error: true
     steps:
@@ -27,12 +30,11 @@ jobs:
           LIBRARY_PATH: ${{ github.workspace }}/target/release
         run: swift build --package-path frontends/macos
 
-  # Fallback: Intel pool has far better allocation. It verifies the same
-  # thing (Rust FFI + Swift frontend compile) on x86_64; it is a build
-  # check, not a runtime guarantee for Apple Silicon.
+  # Gating lane: Intel pool has far better allocation, so it almost always
+  # gets a runner. It verifies the same thing (Rust FFI + Swift frontend
+  # compile) on x86_64 — a build check, not a runtime guarantee for
+  # Apple Silicon.
   ffi-and-swift-intel:
-    needs: ffi-and-swift
-    if: failure()
     runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
