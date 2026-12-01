@@ -13,8 +13,11 @@ pub enum NoteError {
     Io(#[from] std::io::Error),
 }
 
-/// The paper colors a note can be painted with.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// The paper colors a note can be painted with. Serialization is canonical
+/// (lowercase variant name); deserialization also accepts the GUI palette's
+/// legacy names (green→Mint, blue→Sky, pink→Rose, purple→Lilac, orange→Peach)
+/// so notes written by the app's own editor always load.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum PaperColor {
     Yellow,
@@ -24,6 +27,27 @@ pub enum PaperColor {
     Rose,
     Peach,
     Slate,
+}
+
+impl<'de> serde::Deserialize<'de> for PaperColor {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let s = String::deserialize(d)?;
+        Ok(match s.as_str() {
+            "yellow" => PaperColor::Yellow,
+            "mint" | "green" => PaperColor::Mint,
+            "sky" | "blue" => PaperColor::Sky,
+            "lilac" | "purple" => PaperColor::Lilac,
+            "rose" | "pink" => PaperColor::Rose,
+            "peach" | "orange" => PaperColor::Peach,
+            "slate" | "gray" | "grey" => PaperColor::Slate,
+            other => {
+                return Err(serde::de::Error::unknown_variant(
+                    other,
+                    &["yellow", "mint", "sky", "lilac", "rose", "peach", "slate"],
+                ))
+            }
+        })
+    }
 }
 
 impl Default for PaperColor {
@@ -240,8 +264,27 @@ mod tests {
     }
 
     #[test]
+    fn color_accepts_gui_palette_names_as_aliases() {
+        // The app's own editor writes waynote palette names ("green" etc.);
+        // the core store must load them instead of skipping the note.
+        for (gui, canonical) in [
+            ("green", "mint"),
+            ("blue", "sky"),
+            ("pink", "rose"),
+            ("purple", "lilac"),
+        ] {
+            let raw = format!("---\nid: t\ncolor: {gui}\n---\nbody\n");
+            let n = Note::from_raw(&raw).unwrap();
+            let back = n.to_raw();
+            assert!(
+                back.contains(&format!("color: {canonical}")),
+                "{gui} should deserialize and round-trip as {canonical}: {back}"
+            );
+        }
+    }
+
+    #[test]
     fn remind_accepts_bare_string_frontmatter() {
-        // `remind: "<RFC3339>"` (bare string) and the list form both parse,
         // and a single reminder round-trips as a bare string.
         for form in [
             "---\nid: test-123\nremind: \"2026-12-05T09:00:00Z\"\n---\nbody\n",
